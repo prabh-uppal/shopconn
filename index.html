@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SHOPCONN</title>
+    <meta name="description" content="SHOPCONN social commerce marketplace for independent boutiques and creators." />
+    <meta property="og:title" content="SHOPCONN" />
+    <meta property="og:description" content="SHOPCONN social commerce marketplace for independent boutiques and creators." />
+    <script>
+      (function() {
+        const savedTheme = localStorage.getItem('app_theme') || 'dark';
+        if (savedTheme === 'light') {
+          document.documentElement.classList.add('light');
+        } else {
+          document.documentElement.classList.remove('light');
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
+

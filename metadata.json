@@ -1,0 +1,6 @@
+{
+  "name": "homesale",
+  "description": "A social commerce app for small businesses to list products and build community.",
+  "requestFramePermissions": ["camera", "microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
