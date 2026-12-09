@@ -36,13 +36,19 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
   const [justAdded, setJustAdded] = useState(false);
 
   useEffect(() => {
-    if (!user || user.isLocalGuest) { setIsSaved(false); return; }
+    if (!user || user.isLocalGuest) {
+      setIsSaved(false);
+      return;
+    }
     setIsSaved(getWishlist(user.uid).includes(product.id));
   }, [user, product.id]);
 
   const handleToggleWishlist = (e: React.MouseEvent) => {
     e.stopPropagation();
-    if (!user || user.isLocalGuest) { alert('Please sign in to save products.'); return; }
+    if (!user || user.isLocalGuest) {
+      alert('Please sign in to save products.');
+      return;
+    }
     if (isTogglingSave) return;
     setIsTogglingSave(true);
     const saved = toggleWishlist(user.uid, product.id);
@@ -55,14 +61,18 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
     e.stopPropagation();
     if (product.inventoryCount !== undefined && product.inventoryCount <= 0) return;
 
-    addToCart({
-      productId: product.id,
-      title: product.title,
-      price: product.price,
-      imageUrl: product.imageUrls?.[0] || 'https://images.unsplash.com/photo-1523275335684-37898b6baf30',
-      sellerId: product.sellerId,
-      sellerName: product.sellerName || 'Verified Creator'
-    }, 1);
+    addToCart(
+      {
+        productId: product.id,
+        title: product.title,
+        price: product.price,
+        imageUrl:
+          product.imageUrls?.[0] || 'https://images.unsplash.com/photo-1523275335684-37898b6baf30',
+        sellerId: product.sellerId,
+        sellerName: product.sellerName || 'Verified Creator',
+      },
+      1,
+    );
 
     setJustAdded(true);
     setTimeout(() => {
@@ -82,20 +92,22 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
       navigate(`/seller/${product.sellerId}`, {
         state: {
           displayName: product.sellerName,
-          photoURL: product.sellerPhoto
-        }
+          photoURL: product.sellerPhoto,
+        },
       });
     }
   };
 
   const isOutOfStock = product.inventoryCount !== undefined && product.inventoryCount <= 0;
-  const isLowStock = !isOutOfStock && product.inventoryCount !== undefined && product.inventoryCount <= 3;
+  const isLowStock =
+    !isOutOfStock && product.inventoryCount !== undefined && product.inventoryCount <= 3;
   const originalPrice = Math.round(product.price * 1.22);
-  const primaryImage = product.imageUrls?.[0] || 'https://images.unsplash.com/photo-1523275335684-37898b6baf30';
+  const primaryImage =
+    product.imageUrls?.[0] || 'https://images.unsplash.com/photo-1523275335684-37898b6baf30';
   const secondaryImage = product.imageUrls?.[1];
 
   return (
-    <div 
+    <div
       onClick={handleCardClick}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
@@ -109,8 +121,8 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
           alt={product.title}
           loading="lazy"
           className={cn(
-            "w-full h-full object-cover transition-transform duration-500 group-hover:scale-105",
-            secondaryImage && isHovered ? "opacity-0" : "opacity-100"
+            'w-full h-full object-cover transition-transform duration-500 group-hover:scale-105',
+            secondaryImage && isHovered ? 'opacity-0' : 'opacity-100',
           )}
         />
 
@@ -121,8 +133,8 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
             alt={`${product.title} alternate view`}
             loading="lazy"
             className={cn(
-              "absolute inset-0 w-full h-full object-cover transition-opacity duration-500",
-              isHovered ? "opacity-100 scale-105" : "opacity-0"
+              'absolute inset-0 w-full h-full object-cover transition-opacity duration-500',
+              isHovered ? 'opacity-100 scale-105' : 'opacity-0',
             )}
           />
         )}
@@ -150,16 +162,16 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
           <button
             onClick={handleToggleWishlist}
             disabled={isTogglingSave}
-            title={isSaved ? "Saved" : "Save item"}
+            title={isSaved ? 'Saved' : 'Save item'}
             className={cn(
-              "w-8 h-8 rounded-full flex items-center justify-center transition-all pointer-events-auto backdrop-blur-md border shadow-md cursor-pointer",
+              'w-8 h-8 rounded-full flex items-center justify-center transition-all pointer-events-auto backdrop-blur-md border shadow-md cursor-pointer',
               isSaved
-                ? "bg-purple-600/30 text-purple-400 border-purple-500/50"
-                : "bg-black/60 text-zinc-300 hover:text-white hover:bg-black/80 border-zinc-800/80"
+                ? 'bg-purple-600/30 text-purple-400 border-purple-500/50'
+                : 'bg-black/60 text-zinc-300 hover:text-white hover:bg-black/80 border-zinc-800/80',
             )}
           >
-            <Bookmark 
-              className={cn("w-4 h-4 transition-transform", isSaved && "fill-purple-400 scale-110")} 
+            <Bookmark
+              className={cn('w-4 h-4 transition-transform', isSaved && 'fill-purple-400 scale-110')}
             />
           </button>
         </div>
@@ -170,12 +182,12 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
             onClick={handleAddToCart}
             disabled={isOutOfStock}
             className={cn(
-              "w-full py-2.5 px-3 rounded-xl font-bold text-xs flex items-center justify-center gap-2 shadow-lg transition-all pointer-events-auto cursor-pointer",
+              'w-full py-2.5 px-3 rounded-xl font-bold text-xs flex items-center justify-center gap-2 shadow-lg transition-all pointer-events-auto cursor-pointer',
               isOutOfStock
-                ? "bg-zinc-800 text-zinc-500 cursor-not-allowed"
+                ? 'bg-zinc-800 text-zinc-500 cursor-not-allowed'
                 : justAdded
-                ? "bg-emerald-600 text-white shadow-emerald-950/50"
-                : "bg-purple-600 hover:bg-purple-500 text-white shadow-purple-950/50 active:scale-95"
+                  ? 'bg-emerald-600 text-white shadow-emerald-950/50'
+                  : 'bg-purple-600 hover:bg-purple-500 text-white shadow-purple-950/50 active:scale-95',
             )}
           >
             {justAdded ? (
@@ -229,9 +241,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
                 {formatCurrency(originalPrice)}
               </span>
             )}
-            <span className="text-[10px] font-bold text-emerald-400 hidden xs:inline">
-              18% OFF
-            </span>
+            <span className="text-[10px] font-bold text-emerald-400 hidden xs:inline">18% OFF</span>
           </div>
 
           {/* Mobile Quick Add icon */}
@@ -239,12 +249,12 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
             onClick={handleAddToCart}
             disabled={isOutOfStock}
             className={cn(
-              "sm:hidden w-8 h-8 rounded-xl flex items-center justify-center transition-all cursor-pointer flex-shrink-0 border",
+              'sm:hidden w-8 h-8 rounded-xl flex items-center justify-center transition-all cursor-pointer flex-shrink-0 border',
               isOutOfStock
-                ? "bg-zinc-800 text-zinc-600 border-zinc-700"
+                ? 'bg-zinc-800 text-zinc-600 border-zinc-700'
                 : justAdded
-                ? "bg-emerald-600 text-white border-emerald-500 shadow-md"
-                : "bg-purple-600 text-white hover:bg-purple-500 border-purple-500 shadow-sm"
+                  ? 'bg-emerald-600 text-white border-emerald-500 shadow-md'
+                  : 'bg-purple-600 text-white hover:bg-purple-500 border-purple-500 shadow-sm',
             )}
             title="Add to cart"
           >

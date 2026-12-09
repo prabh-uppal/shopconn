@@ -6,7 +6,6 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { cn, formatCurrency } from '../lib/utils';
 import { useAuth } from '../lib/AuthContext';
 
-
 interface PostCardProps {
   product: {
     id: string;
@@ -24,14 +23,14 @@ interface PostCardProps {
 }
 
 const PostCard: React.FC<PostCardProps> = ({ product }) => {
-  const { user, signIn } = useAuth();
+  const { user } = useAuth();
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [isExpanded, setIsExpanded] = useState(false);
 
   // Swipe States
   const [touchStartX, setTouchStartX] = useState<number | null>(null);
   const [touchStartY, setTouchStartY] = useState<number | null>(null);
-  const [touchMoved, setTouchMoved] = useState(false);
+  const [, setTouchMoved] = useState(false);
 
   const handleTouchStart = (e: React.TouchEvent) => {
     setTouchStartX(e.targetTouches[0].clientX);
@@ -44,7 +43,7 @@ const PostCard: React.FC<PostCardProps> = ({ product }) => {
     const currentX = e.targetTouches[0].clientX;
     const currentY = e.targetTouches[0].clientY;
     const diffX = Math.abs(currentX - touchStartX);
-    const diffY = Math.abs(currentY - touchStartY);
+    Math.abs(currentY - touchStartY);
 
     if (diffX > 15) {
       setTouchMoved(true);
@@ -63,22 +62,15 @@ const PostCard: React.FC<PostCardProps> = ({ product }) => {
     if (Math.abs(diffX) > minSwipeDistance && Math.abs(diffX) > Math.abs(diffY)) {
       if (diffX < 0) {
         if (currentImageIndex < product.imageUrls.length - 1) {
-          setCurrentImageIndex(prev => prev + 1);
+          setCurrentImageIndex((prev) => prev + 1);
         }
       } else {
         if (currentImageIndex > 0) {
-          setCurrentImageIndex(prev => prev - 1);
+          setCurrentImageIndex((prev) => prev - 1);
         }
       }
     }
     // Retain touchMoved status for the link click intercept, reset in next render or tick
-  };
-
-  const handleLinkClick = (e: React.MouseEvent) => {
-    if (touchMoved) {
-      e.preventDefault();
-      setTouchMoved(false);
-    }
   };
 
   // Saved State
@@ -103,19 +95,21 @@ const PostCard: React.FC<PostCardProps> = ({ product }) => {
   }, [product.sellerId]);
 
   useEffect(() => {
-    if (!user || user.isLocalGuest) { setIsSaved(false); return; }
+    if (!user || user.isLocalGuest) {
+      setIsSaved(false);
+      return;
+    }
     setIsSaved(getWishlist(user.uid).includes(product.id));
   }, [user, product.id]);
 
-
-
   const handleSaveToggle = () => {
-    if (!user || user.isLocalGuest) { alert('Please sign in to save items.'); return; }
+    if (!user || user.isLocalGuest) {
+      alert('Please sign in to save items.');
+      return;
+    }
     const saved = toggleWishlist(user.uid, product.id);
     setIsSaved(saved);
   };
-
-
 
   // Handle Share Copy URL
   const handleShareProduct = async () => {
@@ -138,14 +132,22 @@ const PostCard: React.FC<PostCardProps> = ({ product }) => {
   };
 
   return (
-    <motion.div 
+    <motion.div
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       className="bg-black border-b border-zinc-900 pb-5 relative"
     >
       {/* Header */}
       <div className="flex items-center justify-between px-3 py-3">
-        <Link to={`/seller/${product.sellerId}`} state={{ displayName: sellerName, photoURL: sellerPhoto, username: sellerUsername }} className="flex items-center space-x-3">
+        <Link
+          to={`/seller/${product.sellerId}`}
+          state={{
+            displayName: sellerName,
+            photoURL: sellerPhoto,
+            username: sellerUsername,
+          }}
+          className="flex items-center space-x-3"
+        >
           <div className="w-9 h-9 rounded-full bg-zinc-900 overflow-hidden flex items-center justify-center flex-shrink-0">
             {sellerPhoto ? (
               <img src={sellerPhoto} alt="" className="w-full h-full object-cover" />
@@ -153,6 +155,7 @@ const PostCard: React.FC<PostCardProps> = ({ product }) => {
               <User className="text-zinc-500 w-[18px] h-[18px]" />
             )}
           </div>
+          <span className="text-sm font-bold text-white">{sellerName}</span>
           <div className="flex flex-col">
             <span className="text-sm font-bold text-white hover:text-zinc-300 transition-colors">
               {sellerName}
@@ -170,27 +173,25 @@ const PostCard: React.FC<PostCardProps> = ({ product }) => {
       </div>
 
       {/* Image Content */}
-      <div 
+      <div
         className={cn(
-          "relative bg-zinc-900 overflow-hidden group select-none transition-all",
-          product.aspectRatio === 'portrait' ? "aspect-[4/5]" : "aspect-square"
+          'relative bg-zinc-900 overflow-hidden group select-none transition-all',
+          product.aspectRatio === 'portrait' ? 'aspect-[4/5]' : 'aspect-square',
         )}
         onTouchStart={handleTouchStart}
         onTouchMove={handleTouchMove}
         onTouchEnd={handleTouchEnd}
       >
-        <div 
-          className="block h-full cursor-default"
-        >
-          <div 
+        <div className="block h-full cursor-default">
+          <div
             className="flex transition-transform duration-300 h-full"
             style={{ transform: `translateX(-${currentImageIndex * 100}%)` }}
           >
             {product.imageUrls.map((url, i) => (
-              <img 
+              <img
                 key={i}
-                src={url} 
-                alt="" 
+                src={url}
+                alt=""
                 className="w-full h-full object-cover flex-shrink-0"
                 referrerPolicy="no-referrer"
               />
@@ -201,12 +202,12 @@ const PostCard: React.FC<PostCardProps> = ({ product }) => {
         {product.imageUrls.length > 1 && (
           <div className="absolute bottom-4 left-0 right-0 flex justify-center space-x-1.5 px-4 pointer-events-none">
             {product.imageUrls.map((_, i) => (
-              <div 
-                key={i} 
+              <div
+                key={i}
                 className={cn(
-                  "w-1.5 h-1.5 rounded-full transition-all duration-300",
-                  currentImageIndex === i ? "bg-purple-500 w-3" : "bg-white/40"
-                )} 
+                  'w-1.5 h-1.5 rounded-full transition-all duration-300',
+                  currentImageIndex === i ? 'bg-purple-500 w-3' : 'bg-white/40',
+                )}
               />
             ))}
           </div>
@@ -219,32 +220,32 @@ const PostCard: React.FC<PostCardProps> = ({ product }) => {
 
         {/* Carousel controls (visible on hover) */}
         {product.imageUrls.length > 1 && (
-           <>
-             {currentImageIndex > 0 && (
-               <button 
-                 onClick={(e) => {
-                   e.preventDefault();
-                   e.stopPropagation();
-                   setCurrentImageIndex(i => i - 1);
-                 }}
-                 className="absolute left-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/50 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity z-10"
-               >
-                 <span className="text-white text-lg">‹</span>
-               </button>
-             )}
-             {currentImageIndex < product.imageUrls.length - 1 && (
-               <button 
-                 onClick={(e) => {
-                   e.preventDefault();
-                   e.stopPropagation();
-                   setCurrentImageIndex(i => i + 1);
-                 }}
-                 className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/50 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity z-10"
-               >
-                 <span className="text-white text-lg">›</span>
-               </button>
-             )}
-           </>
+          <>
+            {currentImageIndex > 0 && (
+              <button
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  setCurrentImageIndex((i) => i - 1);
+                }}
+                className="absolute left-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/50 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity z-10"
+              >
+                <span className="text-white text-lg">‹</span>
+              </button>
+            )}
+            {currentImageIndex < product.imageUrls.length - 1 && (
+              <button
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  setCurrentImageIndex((i) => i + 1);
+                }}
+                className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/50 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity z-10"
+              >
+                <span className="text-white text-lg">›</span>
+              </button>
+            )}
+          </>
         )}
 
         {/* Product Category Badge Overlay (Bottom Right Corner of Photo) */}
@@ -258,16 +259,21 @@ const PostCard: React.FC<PostCardProps> = ({ product }) => {
         <div className="flex items-center justify-between">
           <div className="flex items-center space-x-3">
             {/* Save Button */}
-            <button 
+            <button
               onClick={handleSaveToggle}
               className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-zinc-900 border border-zinc-800 text-xs font-bold hover:bg-zinc-800 text-zinc-300 hover:text-white transition-all cursor-pointer"
-              title={isSaved ? "Saved" : "Save item"}
+              title={isSaved ? 'Saved' : 'Save item'}
             >
-              <Bookmark className={cn("w-4 h-4 transition-all", isSaved ? "fill-purple-400 text-purple-400" : "text-zinc-400")} />
+              <Bookmark
+                className={cn(
+                  'w-4 h-4 transition-all',
+                  isSaved ? 'fill-purple-400 text-purple-400' : 'text-zinc-400',
+                )}
+              />
               <span>{isSaved ? 'Saved' : 'Save'}</span>
             </button>
             {/* Share2 Icon */}
-            <button 
+            <button
               onClick={handleShareProduct}
               className="p-1.5 rounded-lg hover:bg-zinc-900 text-zinc-400 hover:text-white transition-all cursor-pointer"
               title="Share"
@@ -277,7 +283,7 @@ const PostCard: React.FC<PostCardProps> = ({ product }) => {
           </div>
           <div className="flex items-center space-x-3">
             <div className="bg-zinc-900 px-3 py-1.5 rounded-lg border border-[#8f57ff]">
-               <span className="text-sm font-black text-white">{formatCurrency(product.price)}</span>
+              <span className="text-sm font-black text-white">{formatCurrency(product.price)}</span>
             </div>
           </div>
         </div>
@@ -285,7 +291,7 @@ const PostCard: React.FC<PostCardProps> = ({ product }) => {
         {/* Toast Notification for Share */}
         <AnimatePresence>
           {showShareToast && (
-            <motion.div 
+            <motion.div
               initial={{ opacity: 0, y: -10 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -10 }}
@@ -303,51 +309,48 @@ const PostCard: React.FC<PostCardProps> = ({ product }) => {
             <span className="font-bold text-white mr-2">{sellerName}</span>
             <span className="text-zinc-300 font-bold">{product.title}</span>
           </p>
-          {product.description && (() => {
-            const hasMore = product.description.includes('\n') || product.description.length > 40;
-            if (!hasMore) {
+          {product.description &&
+            (() => {
+              const hasMore = product.description.includes('\n') || product.description.length > 40;
+              if (!hasMore) {
+                return (
+                  <p className="text-sm text-zinc-400 leading-relaxed">{product.description}</p>
+                );
+              }
+
+              if (isExpanded) {
+                return (
+                  <div className="text-sm text-zinc-400 leading-relaxed">
+                    <p className="whitespace-pre-wrap">{product.description}</p>
+                    <button
+                      onClick={() => setIsExpanded(false)}
+                      className="text-xs text-purple-400 hover:text-purple-300 font-bold mt-1 inline-block"
+                    >
+                      Less
+                    </button>
+                  </div>
+                );
+              }
+
+              const firstLine = product.description.split('\n')[0];
+              const truncated = firstLine.length > 40 ? firstLine.substring(0, 40) : firstLine;
+
               return (
                 <p className="text-sm text-zinc-400 leading-relaxed">
-                  {product.description}
+                  <span>{truncated}</span>
+                  <button
+                    onClick={() => setIsExpanded(true)}
+                    className="text-purple-400 hover:text-purple-300 font-bold ml-1 inline"
+                  >
+                    ...more
+                  </button>
                 </p>
               );
-            }
-
-            if (isExpanded) {
-              return (
-                <div className="text-sm text-zinc-400 leading-relaxed">
-                  <p className="whitespace-pre-wrap">{product.description}</p>
-                  <button 
-                    onClick={() => setIsExpanded(false)}
-                    className="text-xs text-purple-400 hover:text-purple-300 font-bold mt-1 inline-block"
-                  >
-                    Less
-                  </button>
-                </div>
-              );
-            }
-
-            const firstLine = product.description.split('\n')[0];
-            const truncated = firstLine.length > 40 ? firstLine.substring(0, 40) : firstLine;
-
-            return (
-              <p className="text-sm text-zinc-400 leading-relaxed">
-                <span>{truncated}</span>
-                <button 
-                  onClick={() => setIsExpanded(true)}
-                  className="text-purple-400 hover:text-purple-300 font-bold ml-1 inline"
-                >
-                  ...more
-                </button>
-              </p>
-            );
-          })()}
+            })()}
         </div>
 
-
-
         {/* Buy Button Overlay for Feed */}
-        <Link 
+        <Link
           to={`/product/${product.id}`}
           className="w-full mt-4 bg-white text-black py-2.5 rounded-lg font-bold text-sm hover:bg-zinc-200 transition-colors flex items-center justify-center gap-2"
         >
