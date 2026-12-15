@@ -15,15 +15,6 @@ const Router = () => {
       path: '*',
       element: <div> page not found</div>,
     },
-
-    {
-      path: '/login',
-      element: <div>login</div>,
-    },
-    {
-      path: '/register',
-      element: <div>register</div>,
-    },
   ];
   return createBrowserRouter(routes);
 };

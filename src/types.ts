@@ -14,4 +14,3 @@ export interface Product {
   videoUrl?: string;
   createdAt?: string;
 }
-
