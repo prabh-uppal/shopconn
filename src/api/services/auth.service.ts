@@ -1,12 +1,6 @@
 import { apiRequest } from '../config';
 import { AUTH_ENDPOINTS } from '../endpoints';
-import type {
-  ApiResponse,
-  AuthResponse,
-  AuthUser,
-  LoginPayload,
-  RegisterPayload,
-} from '../types';
+import type { ApiResponse, AuthResponse, AuthUser, LoginPayload, RegisterPayload } from '../types';
 import { clearAccessToken, setAccessToken } from '../utils/tokenStorage';
 
 export const authService = {
