@@ -1,20 +1,19 @@
 import React, { useEffect, useState } from 'react';
-import { useParams, Link, useNavigate } from 'react-router-dom';
-import { CheckCircle2, ShoppingBag, ArrowRight, ShieldCheck, Mail, Calendar, MapPin } from 'lucide-react';
+import { useParams, Link } from 'react-router-dom';
+import { CheckCircle2, ArrowRight, ShieldCheck, MapPin } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { getOrders } from '../lib/store';
 import { formatCurrency } from '../lib/utils';
 
 export const OrderConfirmationPage: React.FC = () => {
   const { orderId } = useParams<{ orderId: string }>();
-  const [orderData, setOrderData] = useState<any>(null);
+  const [orderData, setOrderData] = useState<ReturnType<typeof getOrders>[number] | null>(null);
   const [loading, setLoading] = useState(true);
-  const navigate = useNavigate();
 
   useEffect(() => {
     if (!orderId) return;
 
-    const order = getOrders().find(o => o.id === orderId);
+    const order = getOrders().find((o) => o.id === orderId);
     setOrderData(order || null);
     setLoading(false);
   }, [orderId]);
@@ -51,7 +50,8 @@ export const OrderConfirmationPage: React.FC = () => {
         transition={{ delay: 0.2 }}
         className="text-zinc-400 text-xs text-center max-w-sm mb-8 leading-relaxed font-semibold uppercase tracking-wider"
       >
-        Your payout is locked in local escrow. The seller has been notified to pick, pack, and prepare shipment!
+        Your payout is locked in local escrow. The seller has been notified to pick, pack, and
+        prepare shipment!
       </motion.p>
 
       {/* Info Card displays */}
@@ -63,7 +63,9 @@ export const OrderConfirmationPage: React.FC = () => {
           className="w-full bg-zinc-950 border border-zinc-900 rounded-[2rem] p-5 mb-8 space-y-4 max-w-md"
         >
           <div className="flex justify-between items-center pb-3 border-b border-zinc-900 text-xs">
-            <span className="text-zinc-500 font-bold uppercase tracking-wider">Transaction Code</span>
+            <span className="text-zinc-500 font-bold uppercase tracking-wider">
+              Transaction Code
+            </span>
             <span className="text-purple-400 font-mono font-bold uppercase select-all bg-zinc-900 px-2 py-0.5 rounded-md">
               {orderData.id.replace('order_', '#HS-')}
             </span>
@@ -72,16 +74,24 @@ export const OrderConfirmationPage: React.FC = () => {
           <div className="flex gap-4 items-start text-left text-xs leading-relaxed">
             <MapPin className="w-4 h-4 text-zinc-500 mt-0.5 flex-shrink-0" />
             <div>
-              <p className="text-zinc-500 font-bold uppercase tracking-widest text-[9px]">Delivering To</p>
+              <p className="text-zinc-500 font-bold uppercase tracking-widest text-[9px]">
+                Delivering To
+              </p>
               <h4 className="font-bold text-white mt-1">{orderData.deliveryAddress?.fullName}</h4>
-              <p className="text-zinc-400 text-[11px] mt-0.5">{orderData.deliveryAddress?.street}</p>
-              <p className="text-zinc-500 text-[10px] uppercase font-bold mt-0.5">{orderData.deliveryAddress?.city} • {orderData.deliveryAddress?.zipCode}</p>
+              <p className="text-zinc-400 text-[11px] mt-0.5">
+                {orderData.deliveryAddress?.street}
+              </p>
+              <p className="text-zinc-500 text-[10px] uppercase font-bold mt-0.5">
+                {orderData.deliveryAddress?.city} • {orderData.deliveryAddress?.zipCode}
+              </p>
             </div>
           </div>
 
           <div className="flex justify-between items-center pt-3 border-t border-zinc-900 text-xs">
             <span className="text-zinc-500 font-bold uppercase tracking-wider">Amount Paid</span>
-            <span className="text-white font-black text-sm">{formatCurrency(orderData.totalAmount)}</span>
+            <span className="text-white font-black text-sm">
+              {formatCurrency(orderData.totalAmount)}
+            </span>
           </div>
         </motion.div>
       )}
@@ -100,7 +110,7 @@ export const OrderConfirmationPage: React.FC = () => {
           <span>Track Order Progress</span>
           <ArrowRight className="w-4 h-4" />
         </Link>
-        
+
         <Link
           to="/"
           className="w-full py-3.5 bg-zinc-900 hover:bg-zinc-850 border border-zinc-800 text-zinc-400 hover:text-white rounded-2xl text-xs font-black uppercase tracking-wider text-center transition-colors"
