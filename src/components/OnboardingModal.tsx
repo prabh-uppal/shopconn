@@ -82,7 +82,7 @@ export const OnboardingModal: React.FC = () => {
   }, [authUser, profile]);
 
   const sanitizedUsername = username.trim().toLowerCase().replace(/[^a-z0-9_.]/g, '');
-  const usernameCheck = useCheckUsernameQuery(sanitizedUsername);
+  const usernameCheck = useCheckUsernameQuery(sanitizedUsername, needsOnboarding);
 
   if (!needsOnboarding || !authUser) return null;
 

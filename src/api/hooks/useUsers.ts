@@ -10,12 +10,12 @@ import { queryKeys } from '../config';
 import { userService } from '../services';
 import type { OnboardingPayload, UpdateProfilePayload } from '../types';
 
-export function useCheckUsernameQuery(username: string) {
+export function useCheckUsernameQuery(username: string, enabled = true) {
   const normalized = username.trim().toLowerCase();
   return useQuery({
     queryKey: ['users', 'username-available', normalized] as const,
     queryFn: () => userService.checkUsernameAvailable(normalized),
-    enabled: normalized.length >= 3,
+    enabled: enabled && normalized.length >= 3,
     staleTime: 10_000,
   });
 }

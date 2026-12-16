@@ -11,7 +11,6 @@ export const AuthModal: React.FC = () => {
   const isOpen = useAtomValue(authModalOpenAtom);
   const [mode, setMode] = useAtom(authModalModeAtom);
   const promptReason = useAtomValue(authPromptReasonAtom);
-
   const [displayName, setDisplayName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -206,7 +205,9 @@ export const AuthModal: React.FC = () => {
                   type={mode === 'signin' ? 'text' : 'email'}
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder={mode === 'signin' ? 'you@example.com or @username' : 'you@example.com'}
+                  placeholder={
+                    mode === 'signin' ? 'you@example.com or @username' : 'you@example.com'
+                  }
                   className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-3 text-sm text-white focus:border-purple-500 outline-none transition-colors"
                   required
                 />

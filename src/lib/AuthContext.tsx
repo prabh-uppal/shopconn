@@ -2,18 +2,8 @@ import React, { createContext, useCallback, useContext, useEffect, useMemo, useS
 import { useAtom, useSetAtom } from 'jotai';
 import { queryClient, queryKeys } from '../api/config';
 import { authService, userService } from '../api/services';
-import type {
-  AuthUser,
-  OnboardingPayload,
-  Shop,
-  UserProfileRecord,
-} from '../api/types';
-import {
-  clearAuthTokens,
-  getAccessToken,
-  getApiErrorMessage,
-  hasSessionHint,
-} from '../api/utils';
+import type { AuthUser, OnboardingPayload, Shop, UserProfileRecord } from '../api/types';
+import { clearAuthTokens, getAccessToken, getApiErrorMessage, hasSessionHint } from '../api/utils';
 import {
   accessTokenAtom,
   authModalModeAtom,
@@ -87,11 +77,7 @@ function saveGuestUser(guest: AppUser | null) {
   }
 }
 
-function syncLegacyProfileStore(
-  user: AuthUser,
-  profile: UserProfileRecord,
-  shops: Shop[] = [],
-) {
+function syncLegacyProfileStore(user: AuthUser, profile: UserProfileRecord, shops: Shop[] = []) {
   const primaryShop = shops[0];
   upsertProfile({
     uid: user.id,
@@ -205,7 +191,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const isAuthenticated = Boolean(authUser && authProfile);
   const isGuest = !isAuthenticated;
   const needsEmailVerification = Boolean(authUser && !authUser.emailVerified);
-  const needsOnboarding = Boolean(authUser && authUser.emailVerified && !authUser.onboardingCompleted);
+  const needsOnboarding = Boolean(
+    authUser && authUser.emailVerified && !authUser.onboardingCompleted,
+  );
 
   const openAuthModal = useCallback(
     (reason?: string, mode: 'signin' | 'signup' = 'signin') => {
