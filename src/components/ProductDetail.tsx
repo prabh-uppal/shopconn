@@ -16,7 +16,7 @@ interface Product {
 const ProductDetail: React.FC = () => {
   const { productId } = useParams<{ productId: string }>();
   const navigate = useNavigate();
-  const { user, signIn } = useAuth();
+  const { user, isAuthenticated, openAuthModal } = useAuth();
   const { addToCart, setIsCartOpen } = useCart();
 
   const [customization, setCustomization] = useState('');
@@ -62,7 +62,10 @@ const ProductDetail: React.FC = () => {
   }, [productId, user]);
 
   const handleToggleSave = () => {
-    if (!user || user.isLocalGuest) { alert('Please sign in to save products.'); return; }
+    if (!isAuthenticated || !user) {
+      openAuthModal('Sign in to save items to your wishlist.');
+      return;
+    }
     if (!productId) return;
     setTogglingSave(true);
     const saved = toggleWishlist(user.uid, productId);

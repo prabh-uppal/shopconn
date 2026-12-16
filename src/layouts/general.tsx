@@ -8,6 +8,9 @@ import Navbar from '../components/Navbar';
 import { CartDrawer } from '../components/CartDrawer';
 import { ShoppingCart } from 'lucide-react';
 import { useCart } from '../lib/CartContext';
+import { AuthModal } from '../components/AuthModal';
+import { EmailVerificationModal } from '../components/EmailVerificationModal';
+import { OnboardingModal } from '../components/OnboardingModal';
 
 export interface GeneralLayoutOutletContext {
   isSearchOpen: boolean;
@@ -107,6 +110,9 @@ const GlobalLayout = () => {
         <Outlet context={{ isSearchOpen, searchQuery, setSearchQuery }} />
       </main>
       <CartDrawer />
+      <AuthModal />
+      <EmailVerificationModal />
+      <OnboardingModal />
 
       {/* Floating Mobile Cart trigger button */}
       {!hideMobileNavs && !isSearchOpen && cartCount > 0 && (

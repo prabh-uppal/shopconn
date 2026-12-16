@@ -1,8 +1,19 @@
-import axios, { type AxiosRequestConfig } from 'axios';
+import axios, { type AxiosRequestConfig, type InternalAxiosRequestConfig } from 'axios';
 import { frontendEnv } from '../../config/env';
-import type { ApiErrorPayload, EndpointConfig } from '../types/api';
+import type { ApiErrorPayload, ApiResponse, EndpointConfig } from '../types/api';
+import type { RefreshResponse } from '../types/auth';
 import { ApiClientError } from '../utils/apiError';
-import { clearAccessToken, getAccessToken } from '../utils/tokenStorage';
+import { getDeviceInfo } from '../utils/device';
+import {
+  clearAuthTokens,
+  getAccessToken,
+  hasSessionHint,
+  setAuthTokens,
+} from '../utils/tokenStorage';
+
+interface RetryableRequestConfig extends InternalAxiosRequestConfig {
+  _retry?: boolean;
+}
 
 export const apiClient = axios.create({
   baseURL: frontendEnv.apiBaseUrl,
@@ -12,6 +23,38 @@ export const apiClient = axios.create({
     'Content-Type': 'application/json',
   },
 });
+
+let refreshPromise: Promise<string | null> | null = null;
+
+async function refreshAccessTokenSilently(): Promise<string | null> {
+  if (!hasSessionHint()) return null;
+
+  if (!refreshPromise) {
+    refreshPromise = axios
+      .post<ApiResponse<RefreshResponse>>(
+        `${frontendEnv.apiBaseUrl}/auth/refresh`,
+        { ...getDeviceInfo() },
+        {
+          withCredentials: true,
+          headers: { 'Content-Type': 'application/json' },
+          timeout: 10_000,
+        },
+      )
+      .then(({ data }) => {
+        setAuthTokens(data.data.accessToken);
+        return data.data.accessToken;
+      })
+      .catch(() => {
+        clearAuthTokens();
+        return null;
+      })
+      .finally(() => {
+        refreshPromise = null;
+      });
+  }
+
+  return refreshPromise;
+}
 
 apiClient.interceptors.request.use(
   (config) => {
@@ -26,15 +69,26 @@ apiClient.interceptors.request.use(
 
 apiClient.interceptors.response.use(
   (response) => response,
-  (error) => {
+  async (error) => {
     if (axios.isAxiosError<ApiErrorPayload>(error)) {
+      const originalRequest = error.config as RetryableRequestConfig | undefined;
       const status = error.response?.status ?? 500;
-      const payload = error.response?.data;
+      const requestUrl = originalRequest?.url ?? '';
+      const isAuthEndpoint =
+        requestUrl.includes('/auth/login') ||
+        requestUrl.includes('/auth/register') ||
+        requestUrl.includes('/auth/refresh');
 
-      if (status === 401) {
-        clearAccessToken();
+      if (status === 401 && originalRequest && !originalRequest._retry && !isAuthEndpoint) {
+        originalRequest._retry = true;
+        const newAccessToken = await refreshAccessTokenSilently();
+        if (newAccessToken) {
+          originalRequest.headers.Authorization = `Bearer ${newAccessToken}`;
+          return apiClient.request(originalRequest);
+        }
       }
 
+      const payload = error.response?.data;
       return Promise.reject(
         new ApiClientError(
           payload?.message || error.message || 'Network request failed',

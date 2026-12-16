@@ -44,7 +44,7 @@ type ShopSort = 'products' | 'rating' | 'followers' | 'name';
 
 const ShopsPage: React.FC = () => {
   const navigate = useNavigate();
-  const { user, signIn } = useAuth();
+  const { user, isAuthenticated, openAuthModal } = useAuth();
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [sortBy, setSortBy] = useState<ShopSort>('products');
@@ -141,8 +141,8 @@ const ShopsPage: React.FC = () => {
 
   const handleToggleFollow = async (e: React.MouseEvent, shop: EnrichedShop) => {
     e.stopPropagation();
-    if (!user || user.isLocalGuest) {
-      signIn();
+    if (!isAuthenticated || !user) {
+      openAuthModal('Sign in to follow shops and get updates on new drops.');
       return;
     }
     if (user.uid === shop.id || togglingFollowId === shop.id) return;

@@ -1,10 +1,21 @@
 import React, { useState, useEffect } from 'react';
-import { Share2, Bookmark, MoreHorizontal, User, Check } from 'lucide-react';
+import {
+  Share2,
+  Bookmark,
+  MoreHorizontal,
+  User,
+  Check,
+  Heart,
+  MessageCircle,
+  Send,
+} from 'lucide-react';
+import { useAtom } from 'jotai';
 import { getWishlist, toggleWishlist, getProfile } from '../lib/store';
 import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { cn, formatCurrency } from '../lib/utils';
 import { useAuth } from '../lib/AuthContext';
+import { postCommentsMapAtom, postLikesMapAtom } from '../store';
 
 interface PostCardProps {
   product: {
@@ -23,7 +34,11 @@ interface PostCardProps {
 }
 
 const PostCard: React.FC<PostCardProps> = ({ product }) => {
-  const { user } = useAuth();
+  const { user, profile, isAuthenticated, requireAuthAction } = useAuth();
+  const [likesMap, setLikesMap] = useAtom(postLikesMapAtom);
+  const [commentsMap, setCommentsMap] = useAtom(postCommentsMapAtom);
+  const [showComments, setShowComments] = useState(false);
+  const [commentInput, setCommentInput] = useState('');
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [isExpanded, setIsExpanded] = useState(false);
 
@@ -103,12 +118,55 @@ const PostCard: React.FC<PostCardProps> = ({ product }) => {
   }, [user, product.id]);
 
   const handleSaveToggle = () => {
-    if (!user || user.isLocalGuest) {
-      alert('Please sign in to save items.');
-      return;
-    }
-    const saved = toggleWishlist(user.uid, product.id);
-    setIsSaved(saved);
+    requireAuthAction('Sign in to save items to your wishlist.', () => {
+      if (!user) return;
+      const saved = toggleWishlist(user.uid, product.id);
+      setIsSaved(saved);
+    });
+  };
+
+  const userLikedIds = user && isAuthenticated ? (likesMap[user.uid] ?? []) : [];
+  const isLiked = userLikedIds.includes(product.id);
+  const totalLikes = Object.values(likesMap).filter((ids) => ids.includes(product.id)).length;
+  const postComments = commentsMap[product.id] ?? [];
+
+  const handleToggleLike = () => {
+    requireAuthAction('Sign in or register to like posts.', () => {
+      if (!user) return;
+      setLikesMap((prev) => {
+        const current = prev[user.uid] ?? [];
+        const next = current.includes(product.id)
+          ? current.filter((id) => id !== product.id)
+          : [...current, product.id];
+        return { ...prev, [user.uid]: next };
+      });
+    });
+  };
+
+  const handleOpenComments = () => {
+    setShowComments((prev) => !prev);
+  };
+
+  const handleAddComment = (e: React.FormEvent) => {
+    e.preventDefault();
+    requireAuthAction('Sign in or register to comment on posts.', () => {
+      if (!user || !commentInput.trim()) return;
+      const newComment = {
+        id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+        postId: product.id,
+        userId: user.uid,
+        authorName: profile?.displayName || user.displayName,
+        authorUsername: profile?.username || undefined,
+        authorAvatar: profile?.avatarUrl || user.photoURL || undefined,
+        content: commentInput.trim(),
+        createdAt: new Date().toISOString(),
+      };
+      setCommentsMap((prev) => ({
+        ...prev,
+        [product.id]: [...(prev[product.id] ?? []), newComment],
+      }));
+      setCommentInput('');
+    });
   };
 
   // Handle Share Copy URL
@@ -257,11 +315,34 @@ const PostCard: React.FC<PostCardProps> = ({ product }) => {
       {/* Actions */}
       <div className="px-3 pt-3">
         <div className="flex items-center justify-between">
-          <div className="flex items-center space-x-3">
+          <div className="flex items-center space-x-2">
+            {/* Like Button */}
+            <button
+              onClick={handleToggleLike}
+              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-zinc-900 border border-zinc-800 text-xs font-bold hover:bg-zinc-800 text-zinc-300 hover:text-white transition-all cursor-pointer"
+              title={isLiked ? 'Unlike' : 'Like'}
+            >
+              <Heart
+                className={cn(
+                  'w-4 h-4 transition-all',
+                  isLiked ? 'fill-rose-500 text-rose-500 scale-110' : 'text-zinc-400',
+                )}
+              />
+              <span>{totalLikes}</span>
+            </button>
+            {/* Comment Button */}
+            <button
+              onClick={handleOpenComments}
+              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-zinc-900 border border-zinc-800 text-xs font-bold hover:bg-zinc-800 text-zinc-300 hover:text-white transition-all cursor-pointer"
+              title="Comments"
+            >
+              <MessageCircle className="w-4 h-4 text-zinc-400" />
+              <span>{postComments.length}</span>
+            </button>
             {/* Save Button */}
             <button
               onClick={handleSaveToggle}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-zinc-900 border border-zinc-800 text-xs font-bold hover:bg-zinc-800 text-zinc-300 hover:text-white transition-all cursor-pointer"
+              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-zinc-900 border border-zinc-800 text-xs font-bold hover:bg-zinc-800 text-zinc-300 hover:text-white transition-all cursor-pointer"
               title={isSaved ? 'Saved' : 'Save item'}
             >
               <Bookmark
@@ -356,6 +437,55 @@ const PostCard: React.FC<PostCardProps> = ({ product }) => {
         >
           Open
         </Link>
+
+        {/* Comments Panel */}
+        <AnimatePresence>
+          {showComments && (
+            <motion.div
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: 'auto' }}
+              exit={{ opacity: 0, height: 0 }}
+              className="mt-3 pt-3 border-t border-zinc-900 space-y-2.5 overflow-hidden"
+            >
+              {postComments.length > 0 ? (
+                <div className="space-y-2 max-h-40 overflow-y-auto pr-1">
+                  {postComments.map((c) => (
+                    <div key={c.id} className="text-xs flex items-start gap-2">
+                      <span className="font-bold text-white shrink-0">
+                        {c.authorUsername ? `@${c.authorUsername}` : c.authorName}
+                      </span>
+                      <span className="text-zinc-300 break-words">{c.content}</span>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-xs text-zinc-500">No comments yet. Be the first to comment!</p>
+              )}
+
+              <form onSubmit={handleAddComment} className="flex items-center gap-2">
+                <input
+                  type="text"
+                  value={commentInput}
+                  onChange={(e) => setCommentInput(e.target.value)}
+                  onFocus={() => {
+                    if (!isAuthenticated) {
+                      requireAuthAction('Sign in or register to comment on posts.', () => {});
+                    }
+                  }}
+                  placeholder={isAuthenticated ? 'Add a comment...' : 'Sign in to comment...'}
+                  className="flex-1 bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-xs text-white focus:border-purple-500 outline-none"
+                />
+                <button
+                  type="submit"
+                  className="p-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white transition-colors cursor-pointer"
+                  aria-label="Post comment"
+                >
+                  <Send className="w-3.5 h-3.5" />
+                </button>
+              </form>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
     </motion.div>
   );

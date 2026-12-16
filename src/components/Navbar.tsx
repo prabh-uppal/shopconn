@@ -9,6 +9,7 @@ import {
   Package,
   ShoppingBag,
   User,
+  LogIn,
 } from 'lucide-react';
 import { useAuth } from '../lib/AuthContext';
 import { useNavigate } from 'react-router-dom';
@@ -40,7 +41,7 @@ const Navbar: React.FC<NavbarProps> = ({
   theme,
   toggleTheme,
 }) => {
-  const { user } = useAuth();
+  const { user, profile, isAuthenticated, openAuthModal } = useAuth();
   const navigate = useNavigate();
 
   const { cartCount, setIsCartOpen } = useCart();
@@ -92,8 +93,14 @@ const Navbar: React.FC<NavbarProps> = ({
     {
       label: 'My Shop',
       icon: Store,
-      isActive: user ? location.pathname === `/seller/${user.uid}` : false,
-      onClick: () => navigate(user ? `/seller/${user.uid}` : '/profile'),
+      isActive: user && isAuthenticated ? location.pathname === `/seller/${user.uid}` : false,
+      onClick: () => {
+        if (!isAuthenticated || !user) {
+          openAuthModal('Sign in or register to open and manage your shop.', 'signup');
+          return;
+        }
+        navigate(`/seller/${user.uid}`);
+      },
     },
     {
       label: 'Account',
@@ -194,6 +201,43 @@ const Navbar: React.FC<NavbarProps> = ({
                 );
               })}
             </nav>
+          </div>
+
+          <div className="pt-4 border-t border-zinc-900">
+            {isAuthenticated && user ? (
+              <button
+                onClick={() => navigate('/profile')}
+                className="w-full flex items-center gap-3 p-2.5 rounded-2xl bg-zinc-900/70 hover:bg-zinc-900 border border-zinc-800/80 transition-all text-left cursor-pointer"
+              >
+                <div className="w-9 h-9 rounded-xl bg-zinc-800 overflow-hidden flex items-center justify-center shrink-0">
+                  {user.photoURL ? (
+                    <img src={user.photoURL} alt="" className="w-full h-full object-cover" />
+                  ) : (
+                    <User className="w-4 h-4 text-zinc-400" />
+                  )}
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p className="text-xs font-bold text-white truncate">{user.displayName}</p>
+                  <p className="text-[11px] text-purple-400 truncate">
+                    {profile?.username ? `@${profile.username}` : user.role}
+                  </p>
+                </div>
+              </button>
+            ) : (
+              <div className="p-3 rounded-2xl bg-zinc-900/70 border border-zinc-800 space-y-2.5">
+                <p className="text-[11px] text-zinc-400 leading-relaxed">
+                  Browsing as <span className="text-white font-bold">Guest</span>. Sign in to like,
+                  comment &amp; open shops.
+                </p>
+                <button
+                  onClick={() => openAuthModal('Sign in to unlock likes, comments & shops.', 'signin')}
+                  className="w-full py-2 px-3 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                >
+                  <LogIn className="w-3.5 h-3.5" />
+                  <span>Sign In / Join</span>
+                </button>
+              </div>
+            )}
           </div>
         </aside>
       </div>

@@ -1,6 +1,11 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { getProfile, upsertProfile, getProducts, getNotifications, getFollows, getReviews, getWishlist, setWishlist, saveNotifications, saveFollows, saveReviews, saveProducts, getProfiles } from '../lib/store';
 import { useAuth } from '../lib/AuthContext';
+import {
+  useLogoutAllMutation,
+  useRevokeSessionMutation,
+  useSessionsQuery,
+} from '../api/hooks';
 import AdminLogistics from './AdminLogistics';
 import { 
   X,
@@ -64,6 +69,9 @@ interface CardDetails {
 
 export const SettingsPanel: React.FC<SettingsPanelProps> = ({ isOpen, onClose }) => {
   const { user, logout } = useAuth();
+  const sessionsQuery = useSessionsQuery();
+  const revokeSessionMutation = useRevokeSessionMutation();
+  const logoutAllMutation = useLogoutAllMutation();
   const [searchQuery, setSearchQuery] = useState('');
   const [currentSubPage, setCurrentSubPage] = useState<string | null>(null);
   
@@ -1283,37 +1291,87 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({ isOpen, onClose })
                       </div>
 
                       <div className="bg-zinc-900/30 border border-zinc-900 rounded-3xl p-6 space-y-4">
-                        <h4 className="text-xs font-black uppercase text-purple-400 tracking-wider">Device logs (Active sessions)</h4>
-                        
-                        <div className="space-y-3">
-                          <div className="bg-zinc-950/60 p-4.5 rounded-2xl border border-zinc-900 flex justify-between items-center text-left">
-                            <div className="flex gap-3">
-                              <Laptop className="w-5 h-5 text-teal-400 mt-1 flex-shrink-0" />
-                              <div>
-                                <p className="text-sm font-bold text-white">Chrome Desktop • Windows 11</p>
-                                <p className="text-[10px] text-zinc-500 mt-1 flex items-center gap-1">
-                                  <span className="w-1.5 h-1.5 rounded-full bg-teal-400 animate-pulse" />
-                                  <span>Active session • Google Singapore IP</span>
-                                </p>
-                              </div>
-                            </div>
-                            <span className="text-[9px] uppercase font-bold text-teal-300 bg-teal-950 px-2 py-0.5 rounded-full">
-                              CURRENT
-                            </span>
-                          </div>
+                        <div className="flex items-center justify-between gap-2">
+                          <h4 className="text-xs font-black uppercase text-purple-400 tracking-wider">
+                            Where You&apos;re Logged In (Max 10 Devices)
+                          </h4>
+                          {sessionsQuery.data && sessionsQuery.data.length > 1 && (
+                            <button
+                              type="button"
+                              disabled={logoutAllMutation.isPending}
+                              onClick={() => logoutAllMutation.mutate(true)}
+                              className="text-[11px] font-bold text-red-400 hover:text-red-300 cursor-pointer disabled:opacity-50"
+                            >
+                              {logoutAllMutation.isPending
+                                ? 'Signing out...'
+                                : 'Log out other devices'}
+                            </button>
+                          )}
+                        </div>
 
-                          <div className="bg-zinc-950/60 p-4.5 rounded-2xl border border-zinc-900 flex justify-between items-center opacity-70 text-left">
-                            <div className="flex gap-3">
-                              <Laptop className="w-5 h-5 text-zinc-500 mt-1 flex-shrink-0" />
-                              <div>
-                                <p className="text-sm font-bold text-zinc-300">Default Sandbox Browser • Linux OS</p>
-                                <p className="text-[10px] text-zinc-550 mt-1">2 hours ago • Docker container runtime</p>
-                              </div>
+                        <div className="space-y-3">
+                          {sessionsQuery.isLoading && (
+                            <div className="flex items-center gap-2 text-xs text-zinc-400 py-3">
+                              <Loader2 className="w-4 h-4 animate-spin" />
+                              <span>Loading active devices...</span>
                             </div>
-                            <span className="text-[9px] uppercase font-bold text-zinc-650 bg-zinc-900 px-2.5 py-0.5 rounded-full">
-                              LOGGED OUT
-                            </span>
-                          </div>
+                          )}
+
+                          {sessionsQuery.data && sessionsQuery.data.length > 0 ? (
+                            sessionsQuery.data.map((session) => (
+                              <div
+                                key={session.id}
+                                className="bg-zinc-950/60 p-4 rounded-2xl border border-zinc-900 flex justify-between items-center gap-3 text-left"
+                              >
+                                <div className="flex gap-3 min-w-0">
+                                  <Laptop className="w-5 h-5 text-teal-400 mt-0.5 flex-shrink-0" />
+                                  <div className="min-w-0">
+                                    <p className="text-sm font-bold text-white truncate">
+                                      {session.deviceName}
+                                    </p>
+                                    <p className="text-[10px] text-zinc-500 mt-1 flex items-center gap-1.5 flex-wrap">
+                                      <span
+                                        className={cn(
+                                          'w-1.5 h-1.5 rounded-full',
+                                          session.isCurrent
+                                            ? 'bg-teal-400 animate-pulse'
+                                            : 'bg-zinc-500',
+                                        )}
+                                      />
+                                      <span className="uppercase">{session.platform}</span>
+                                      {session.ipAddress && <span>• {session.ipAddress}</span>}
+                                      <span>
+                                        • Last active{' '}
+                                        {new Date(session.lastUsedAt).toLocaleDateString()}
+                                      </span>
+                                    </p>
+                                  </div>
+                                </div>
+
+                                {session.isCurrent ? (
+                                  <span className="text-[9px] uppercase font-bold text-teal-300 bg-teal-950 px-2.5 py-1 rounded-full shrink-0">
+                                    CURRENT
+                                  </span>
+                                ) : (
+                                  <button
+                                    type="button"
+                                    disabled={revokeSessionMutation.isPending}
+                                    onClick={() => revokeSessionMutation.mutate(session.id)}
+                                    className="text-[10px] uppercase font-bold text-red-400 hover:text-red-300 bg-red-500/10 border border-red-500/20 px-2.5 py-1 rounded-xl shrink-0 cursor-pointer disabled:opacity-50"
+                                  >
+                                    Log Out
+                                  </button>
+                                )}
+                              </div>
+                            ))
+                          ) : (
+                            !sessionsQuery.isLoading && (
+                              <p className="text-xs text-zinc-500">
+                                No active device sessions recorded yet. Sign in with the backend
+                                connected to track devices.
+                              </p>
+                            )
+                          )}
                         </div>
 
                         <div className="pt-4 border-t border-zinc-900 space-y-4">

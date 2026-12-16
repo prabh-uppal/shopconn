@@ -2,14 +2,30 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../lib/AuthContext';
 import { motion, AnimatePresence } from 'framer-motion';
-import { User, Settings, ShoppingBag, Bookmark, Package, Trash2, ArrowLeft, Loader2, Store, AlertTriangle, ExternalLink } from 'lucide-react';
+import { User, Settings, ShoppingBag, Bookmark, Package, Trash2, Loader2, Store, AlertTriangle, LogOut, Plus, Check } from 'lucide-react';
+import { useLinkedAccountsQuery } from '../api/hooks';
 import { cn, formatCurrency } from '../lib/utils';
 import { SettingsPanel } from './SettingsPanel';
 import { getProfile, upsertProfile, getFollows, getOrders, getWishlist, setWishlist, getProducts, UserProfile } from '../lib/store';
 
 const Profile: React.FC = () => {
-  const { user, logout, signIn, signInAnonymouslyUser, authError, setAuthError, signInWithEmail, signUpWithEmail } = useAuth();
+  const {
+    user,
+    profile: backendProfile,
+    shops: ownedShops,
+    isAuthenticated,
+    logout,
+    signInAnonymouslyUser,
+    authError,
+    setAuthError,
+    signInWithEmail,
+    signUpWithEmail,
+    switchAccount,
+    openAuthModal,
+  } = useAuth();
   const navigate = useNavigate();
+  const linkedAccountsQuery = useLinkedAccountsQuery();
+  const [switchingUserId, setSwitchingUserId] = useState<string | null>(null);
 
   const [savedCount, setSavedCount] = useState(0);
   const [followingCount, setFollowingCount] = useState(0);
@@ -21,6 +37,7 @@ const Profile: React.FC = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [displayName, setDisplayName] = useState('');
+  const [registerRole, setRegisterRole] = useState<'buyer' | 'seller'>('buyer');
   const [localAuthError, setLocalAuthError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -62,10 +79,10 @@ const Profile: React.FC = () => {
     if (!email || !password || !displayName) { setLocalAuthError('Please fill in all fields'); return; }
     if (password.length < 6) { setLocalAuthError('Password must be at least 6 characters'); return; }
     setIsSubmitting(true); setLocalAuthError(null); setAuthError(null);
-    try { await signUpWithEmail(email, password, displayName); } catch (err: any) { setLocalAuthError(err.message); } finally { setIsSubmitting(false); }
+    try { await signUpWithEmail(email, password, displayName, registerRole); } catch (err: any) { setLocalAuthError(err.message); } finally { setIsSubmitting(false); }
   };
 
-  if (!user || user.isLocalGuest) {
+  if (!isAuthenticated || !user) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center p-6 bg-zinc-950 animate-fade-in">
         <div className="bg-zinc-900 p-8 rounded-[40px] shadow-2xl border border-zinc-800 text-center max-w-md w-full">
@@ -86,7 +103,7 @@ const Profile: React.FC = () => {
           {authMode === 'email-signin' && (
             <form onSubmit={handleEmailSignIn} className="space-y-4 text-left">
               <h3 className="text-lg font-bold text-white text-center mb-1">Sign In</h3>
-              <div><label className="block text-xs font-bold text-zinc-400 uppercase tracking-wider mb-1.5">Email</label><input type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="your@email.com" className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-3 text-sm text-white focus:border-purple-500 outline-none transition-colors" required /></div>
+              <div><label className="block text-xs font-bold text-zinc-400 uppercase tracking-wider mb-1.5">Email or Username</label><input type="text" value={email} onChange={e => setEmail(e.target.value)} placeholder="your@email.com or @username" className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-3 text-sm text-white focus:border-purple-500 outline-none transition-colors" required /></div>
               <div><label className="block text-xs font-bold text-zinc-400 uppercase tracking-wider mb-1.5">Password</label><input type="password" value={password} onChange={e => setPassword(e.target.value)} placeholder="••••••••" className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-3 text-sm text-white focus:border-purple-500 outline-none transition-colors" required /></div>
               {localAuthError && <div className="p-3 bg-red-500/10 border border-red-500/20 text-red-500 text-xs rounded-xl">{localAuthError}</div>}
               <button type="submit" disabled={isSubmitting} className="w-full bg-purple-600 hover:bg-purple-700 text-white py-3.5 px-6 rounded-2xl font-black text-sm uppercase transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50">{isSubmitting ? <><Loader2 className="w-4 h-4 animate-spin" />Signing In...</> : 'Sign In'}</button>
@@ -100,6 +117,34 @@ const Profile: React.FC = () => {
           {authMode === 'email-signup' && (
             <form onSubmit={handleEmailSignUp} className="space-y-4 text-left">
               <h3 className="text-lg font-bold text-white text-center mb-1">Create Account</h3>
+              <div className="grid grid-cols-2 gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => setRegisterRole('buyer')}
+                  className={cn(
+                    'flex items-center gap-2 p-3 rounded-xl border text-left transition-all cursor-pointer',
+                    registerRole === 'buyer'
+                      ? 'border-purple-500 bg-purple-500/10 text-white'
+                      : 'border-zinc-800 bg-zinc-950 text-zinc-400',
+                  )}
+                >
+                  <ShoppingBag className="w-4 h-4 text-purple-400 shrink-0" />
+                  <span className="text-xs font-bold">Shopper</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setRegisterRole('seller')}
+                  className={cn(
+                    'flex items-center gap-2 p-3 rounded-xl border text-left transition-all cursor-pointer',
+                    registerRole === 'seller'
+                      ? 'border-purple-500 bg-purple-500/10 text-white'
+                      : 'border-zinc-800 bg-zinc-950 text-zinc-400',
+                  )}
+                >
+                  <Store className="w-4 h-4 text-purple-400 shrink-0" />
+                  <span className="text-xs font-bold">Shop Owner</span>
+                </button>
+              </div>
               <div><label className="block text-xs font-bold text-zinc-400 uppercase tracking-wider mb-1.5">Full Name</label><input type="text" value={displayName} onChange={e => setDisplayName(e.target.value)} placeholder="John Doe" className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-3 text-sm text-white focus:border-purple-500 outline-none transition-colors" required /></div>
               <div><label className="block text-xs font-bold text-zinc-400 uppercase tracking-wider mb-1.5">Email</label><input type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="your@email.com" className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-3 text-sm text-white focus:border-purple-500 outline-none transition-colors" required /></div>
               <div><label className="block text-xs font-bold text-zinc-400 uppercase tracking-wider mb-1.5">Password</label><input type="password" value={password} onChange={e => setPassword(e.target.value)} placeholder="At least 6 characters" className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-3 text-sm text-white focus:border-purple-500 outline-none transition-colors" minLength={6} required /></div>
@@ -138,11 +183,39 @@ const Profile: React.FC = () => {
               {user.photoURL ? <img src={user.photoURL} alt="" className="w-full h-full object-cover" /> : <User className="w-10 h-10 text-zinc-500" />}
             </div>
             <div>
-              <h2 className="text-2xl font-black text-white">{user.displayName}</h2>
+              <div className="flex items-center gap-2">
+                <h2 className="text-2xl font-black text-white">{user.displayName}</h2>
+                {user.role === 'seller' && (
+                  <span className="px-2 py-0.5 rounded-full bg-purple-500/15 border border-purple-500/30 text-purple-300 text-[10px] font-black uppercase tracking-wider">
+                    Shop Owner
+                  </span>
+                )}
+              </div>
+              {backendProfile?.username && (
+                <p className="text-purple-400 text-xs font-bold">@{backendProfile.username}</p>
+              )}
               <p className="text-zinc-500 text-sm">{user.email}</p>
+              {backendProfile?.bio && (
+                <p className="text-zinc-300 text-xs mt-1.5 max-w-md">{backendProfile.bio}</p>
+              )}
+              {backendProfile?.interests && backendProfile.interests.length > 0 && (
+                <div className="flex flex-wrap gap-1.5 mt-2">
+                  {backendProfile.interests.map((tag) => (
+                    <span
+                      key={tag}
+                      className="px-2 py-0.5 rounded-full bg-zinc-800 text-zinc-300 text-[10px] font-semibold"
+                    >
+                      {tag}
+                    </span>
+                  ))}
+                </div>
+              )}
             </div>
           </div>
-          <button onClick={() => setShowSettings(true)} className="p-3 bg-zinc-800 hover:bg-zinc-700 hover:text-white rounded-2xl text-zinc-300 transition-colors cursor-pointer"><Settings className="w-6 h-6" /></button>
+          <div className="flex items-center gap-2">
+            <button onClick={() => setShowSettings(true)} className="p-3 bg-zinc-800 hover:bg-zinc-700 hover:text-white rounded-2xl text-zinc-300 transition-colors cursor-pointer" title="Settings"><Settings className="w-5 h-5" /></button>
+            <button onClick={() => void logout()} className="p-3 bg-zinc-800 hover:bg-red-500/20 hover:text-red-400 rounded-2xl text-zinc-300 transition-colors cursor-pointer" title="Sign Out"><LogOut className="w-5 h-5" /></button>
+          </div>
         </div>
         <div className="grid grid-cols-3 gap-4">
           {stats.map(stat => (
@@ -153,6 +226,98 @@ const Profile: React.FC = () => {
           ))}
         </div>
       </header>
+
+      {ownedShops.length > 0 && (
+        <div className="px-6 pt-6 space-y-3">
+          <h3 className="text-xs font-black uppercase tracking-widest text-zinc-400">Your Shops</h3>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            {ownedShops.map((shop) => (
+              <button
+                key={shop.id}
+                onClick={() => navigate(`/seller/${user.uid}`)}
+                className="flex items-center gap-3 p-4 rounded-2xl bg-zinc-900 border border-zinc-800 hover:border-purple-500/40 text-left transition-all cursor-pointer"
+              >
+                <div className="p-2.5 rounded-xl bg-purple-500/15 text-purple-400 shrink-0">
+                  <Store className="w-5 h-5" />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm font-bold text-white truncate">{shop.name}</p>
+                  <p className="text-xs text-zinc-400 truncate">{shop.category}</p>
+                </div>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Instagram-style Multi-Account Switcher on this Device */}
+      <div className="px-6 pt-6 space-y-3">
+        <div className="flex items-center justify-between">
+          <h3 className="text-xs font-black uppercase tracking-widest text-zinc-400">
+            Accounts on This Device
+          </h3>
+          <button
+            type="button"
+            onClick={() => openAuthModal('Add another account to switch quickly.', 'signin')}
+            className="inline-flex items-center gap-1 text-xs font-bold text-purple-400 hover:text-purple-300 cursor-pointer"
+          >
+            <Plus className="w-3.5 h-3.5" />
+            <span>Add Account</span>
+          </button>
+        </div>
+
+        {linkedAccountsQuery.data && linkedAccountsQuery.data.length > 0 && (
+          <div className="space-y-2">
+            {linkedAccountsQuery.data.map((acc) => (
+              <button
+                key={acc.sessionId}
+                type="button"
+                disabled={acc.isCurrent || switchingUserId === acc.userId}
+                onClick={async () => {
+                  setSwitchingUserId(acc.userId);
+                  try {
+                    await switchAccount(acc.userId);
+                  } finally {
+                    setSwitchingUserId(null);
+                  }
+                }}
+                className={cn(
+                  'w-full flex items-center justify-between gap-3 p-3.5 rounded-2xl border text-left transition-all',
+                  acc.isCurrent
+                    ? 'bg-purple-500/10 border-purple-500/30 cursor-default'
+                    : 'bg-zinc-900 border-zinc-800 hover:border-purple-500/40 cursor-pointer',
+                )}
+              >
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="w-9 h-9 rounded-xl bg-zinc-800 overflow-hidden flex items-center justify-center shrink-0">
+                    {acc.avatarUrl ? (
+                      <img src={acc.avatarUrl} alt="" className="w-full h-full object-cover" />
+                    ) : (
+                      <User className="w-4 h-4 text-zinc-400" />
+                    )}
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-xs font-bold text-white truncate">{acc.displayName}</p>
+                    <p className="text-[11px] text-zinc-400 truncate">
+                      {acc.username ? `@${acc.username}` : acc.email} • {acc.role}
+                    </p>
+                  </div>
+                </div>
+                {acc.isCurrent ? (
+                  <span className="inline-flex items-center gap-1 text-[10px] font-black uppercase text-purple-300 bg-purple-500/20 px-2.5 py-1 rounded-full shrink-0">
+                    <Check className="w-3 h-3" />
+                    Active
+                  </span>
+                ) : switchingUserId === acc.userId ? (
+                  <Loader2 className="w-4 h-4 animate-spin text-purple-400 shrink-0" />
+                ) : (
+                  <span className="text-[11px] font-bold text-purple-400 shrink-0">Switch</span>
+                )}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
 
       {(!profile || profile.role === 'buyer') && (
         <div className="px-6 pt-6">
