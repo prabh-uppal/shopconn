@@ -22,5 +22,6 @@ export interface PaginatedResponse<T> {
 export interface ApiErrorPayload {
   success?: false;
   message: string;
+  code?: string;
   errors?: Record<string, string[]>;
 }

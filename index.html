@@ -2,19 +2,40 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>SHOPCONN</title>
-    <meta name="description" content="SHOPCONN social commerce marketplace for independent boutiques and creators." />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content"
+    />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0f0f11" />
+    <meta name="theme-color" content="#ffffff" id="app-theme-color" />
+    <title>SHOPCONN — Social Shopping Marketplace</title>
+    <meta
+      name="description"
+      content="SHOPCONN social commerce marketplace for independent boutiques and creators."
+    />
     <meta property="og:title" content="SHOPCONN" />
-    <meta property="og:description" content="SHOPCONN social commerce marketplace for independent boutiques and creators." />
+    <meta
+      property="og:description"
+      content="SHOPCONN social commerce marketplace for independent boutiques and creators."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='10' fill='%23D9384F'/%3E%3Cpath d='M13.5 14v-2a4.5 4.5 0 0 1 9 0v2' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round'/%3E%3Cpath d='M10.5 14h15l-1.1 12.2a2 2 0 0 1-2 1.8h-8.8a2 2 0 0 1-2-1.8L10.5 14Z' fill='%23fff'/%3E%3Cpath d='M14.5 20.5a3.5 3.5 0 0 0 7 0' fill='none' stroke='%23D9384F' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E"
+    />
     <script>
-      (function() {
-        const savedTheme = localStorage.getItem('app_theme') || 'dark';
-        if (savedTheme === 'light') {
-          document.documentElement.classList.add('light');
-        } else {
-          document.documentElement.classList.remove('light');
-        }
+      (function () {
+        var saved = localStorage.getItem('shopconn-theme') || 'light';
+        var root = document.documentElement;
+        var isDark = saved === 'dark';
+        root.classList.toggle('dark', isDark);
+        root.classList.toggle('light', !isDark);
+        var meta = document.getElementById('app-theme-color');
+        if (meta) meta.setAttribute('content', isDark ? '#0f0f11' : '#ffffff');
       })();
     </script>
   </head>
@@ -23,4 +44,3 @@
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
-

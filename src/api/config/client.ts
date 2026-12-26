@@ -72,7 +72,7 @@ apiClient.interceptors.response.use(
   async (error) => {
     if (axios.isAxiosError<ApiErrorPayload>(error)) {
       const originalRequest = error.config as RetryableRequestConfig | undefined;
-      const status = error.response?.status ?? 500;
+      const status = error.response?.status ?? 0;
       const requestUrl = originalRequest?.url ?? '';
       const isAuthEndpoint =
         requestUrl.includes('/auth/login') ||
@@ -94,6 +94,7 @@ apiClient.interceptors.response.use(
           payload?.message || error.message || 'Network request failed',
           status,
           payload?.errors,
+          payload?.code,
         ),
       );
     }

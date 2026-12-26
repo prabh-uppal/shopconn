@@ -154,7 +154,7 @@ const ShopsPage: React.FC = () => {
       addNotification({
         userId: shop.id,
         type: 'follow',
-        message: `${user.displayName || 'Someone'} started following your shop!`,
+        message: `${user.displayName || 'Someone'} started following your shop.`,
         senderName: user.displayName || 'Someone',
         senderPhoto: user.photoURL || '',
         read: false,
@@ -173,69 +173,73 @@ const ShopsPage: React.FC = () => {
   };
 
   return (
-    <div className="w-full max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-6">
-      <section className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-5 border-b border-zinc-900">
+    <div className="w-full max-w-[1440px] mx-auto px-3.5 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-6">
+      <section className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-5 border-b border-line-subtle">
         <div className="space-y-1.5 max-w-2xl">
-          <div className="flex items-center gap-2 text-xs font-bold text-purple-400 uppercase tracking-widest">
+          <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-accent-text">
             <Store className="w-4 h-4" />
-            <span>Creator Storefronts</span>
+            <span>Creator storefronts</span>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-ink tracking-tight">
             Open Shops
           </h1>
-          <p className="text-xs sm:text-sm text-zinc-400 leading-relaxed">
-            Browse independent boutiques and verified creators on shopconn.
+          <p className="text-sm text-ink-secondary leading-relaxed">
+            Browse independent boutiques and verified creators on SHOPCONN.
           </p>
         </div>
         <button
           onClick={() => navigate(user && !user.isLocalGuest ? `/seller/${user.uid}` : '/profile')}
-          className="self-start sm:self-auto w-fit inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-purple-600 hover:bg-purple-500 text-white rounded-xl text-xs font-bold transition-all shadow-lg whitespace-nowrap shrink-0 cursor-pointer active:scale-95"
+          className="self-start sm:self-auto w-fit inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-cta hover:bg-cta-hover text-cta-fg rounded-full text-xs font-semibold transition-[transform,background-color,border-color,color,opacity,box-shadow] shadow-card whitespace-nowrap shrink-0 cursor-pointer active:scale-[0.98]"
         >
           <Store className="w-4 h-4" />
-          <span>Open Store</span>
+          <span>Open your shop</span>
         </button>
       </section>
 
       <section className="space-y-4">
         <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
           <div className="relative flex-1 max-w-md">
-            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-500" />
+            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-ink-muted" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search shops by name, @username..."
-              className="w-full pl-10 pr-9 py-2.5 bg-zinc-900/80 text-white rounded-xl border border-zinc-800/80 focus:border-purple-500 outline-none text-xs sm:text-sm placeholder:text-zinc-500 transition-all"
+              placeholder="Search shops by name, @username…"
+              className="w-full pl-10 pr-9 py-2.5 bg-surface text-ink rounded-full border border-line focus:border-line-strong focus:ring-2 focus:ring-accent/15 outline-none text-xs sm:text-sm placeholder:text-ink-muted transition-[transform,background-color,border-color,color,opacity,box-shadow]"
             />
             {searchQuery && (
               <button
                 onClick={() => setSearchQuery('')}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-white cursor-pointer"
+                aria-label="Clear search"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-muted hover:text-ink cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             )}
           </div>
+
           <div className="flex items-center justify-between sm:justify-end gap-3 text-xs">
-            <span className="text-zinc-400 font-medium tabular-nums">
-              <strong className="text-white font-bold">{filteredShops.length}</strong>{' '}
+            <span className="text-ink-muted font-medium tabular-nums">
+              <strong className="text-ink font-bold">{filteredShops.length}</strong>{' '}
               {filteredShops.length === 1 ? 'shop' : 'shops'}
             </span>
-            <div className="flex items-center gap-1.5 bg-zinc-900/80 border border-zinc-800/80 rounded-xl px-2.5 py-2">
-              <ArrowUpDown className="w-3.5 h-3.5 text-zinc-400" />
+            <div className="flex items-center gap-1.5 bg-surface border border-line rounded-full px-3 py-2">
+              <ArrowUpDown className="w-3.5 h-3.5 text-ink-muted" />
               <select
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value as ShopSort)}
-                className="bg-transparent text-xs text-white font-medium focus:outline-none cursor-pointer pr-1"
+                aria-label="Sort shops"
+                className="bg-transparent text-xs text-ink font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 cursor-pointer pr-1"
               >
-                <option value="products">Most Products</option>
-                <option value="rating">Top Rated</option>
-                <option value="followers">Most Followed</option>
+                <option value="products">Most products</option>
+                <option value="rating">Top rated</option>
+                <option value="followers">Most followed</option>
                 <option value="name">A to Z</option>
               </select>
             </div>
           </div>
         </div>
+
         {categories.length > 1 && (
           <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-hide">
             {categories.map((cat) => (
@@ -243,10 +247,10 @@ const ShopsPage: React.FC = () => {
                 key={cat}
                 onClick={() => setSelectedCategory(cat)}
                 className={cn(
-                  'px-3.5 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap shrink-0 cursor-pointer border',
+                  'px-4 py-2 rounded-full text-xs font-semibold transition-[transform,background-color,border-color,color,opacity,box-shadow] whitespace-nowrap shrink-0 cursor-pointer border',
                   selectedCategory === cat
-                    ? 'bg-purple-600 border-purple-500 text-white shadow-md'
-                    : 'bg-zinc-900/70 border-zinc-800/80 text-zinc-400 hover:text-white hover:bg-zinc-800',
+                    ? 'bg-cta border-cta text-cta-fg shadow-sm'
+                    : 'bg-surface border-line text-ink-secondary hover:text-ink hover:bg-subtle',
                 )}
               >
                 {cat}
@@ -263,6 +267,9 @@ const ShopsPage: React.FC = () => {
             return (
               <article
                 key={shop.id}
+                role="link"
+                tabIndex={0}
+                aria-label={`Visit ${shop.name}`}
                 onClick={() =>
                   navigate(`/seller/${shop.id}`, {
                     state: {
@@ -273,18 +280,31 @@ const ShopsPage: React.FC = () => {
                     },
                   })
                 }
-                className="group rounded-3xl bg-zinc-900/50 hover:bg-zinc-900/90 border border-zinc-800/80 hover:border-purple-500/40 overflow-hidden transition-all duration-200 cursor-pointer flex flex-col justify-between"
+                onKeyDown={(e) => {
+                  if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) {
+                    e.preventDefault();
+                    navigate(`/seller/${shop.id}`, {
+                      state: {
+                        displayName: shop.name,
+                        photoURL: shop.photoURL,
+                        username: shop.username,
+                        bio: shop.bio,
+                      },
+                    });
+                  }
+                }}
+                className="group rounded-3xl bg-surface border border-line-subtle hover:border-line overflow-hidden shadow-card shadow-card-hover transition-[transform,background-color,border-color,color,opacity,box-shadow] duration-200 cursor-pointer flex flex-col justify-between focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40"
               >
                 <div>
-                  <div className="relative h-28 bg-zinc-950 overflow-hidden border-b border-zinc-800/60">
+                  <div className="relative h-32 bg-subtle overflow-hidden border-b border-line-subtle">
                     {shop.bannerURL ? (
                       <img
                         src={shop.bannerURL}
-                        alt=""
+                        alt={shop.name}
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                       />
                     ) : shop.previewImages.length > 0 ? (
-                      <div className="w-full h-full grid grid-cols-3 gap-0.5 bg-zinc-950">
+                      <div className="w-full h-full grid grid-cols-3 gap-0.5 bg-surface">
                         {[0, 1, 2].map((idx) =>
                           shop.previewImages[idx] ? (
                             <img
@@ -296,24 +316,25 @@ const ShopsPage: React.FC = () => {
                           ) : (
                             <div
                               key={idx}
-                              className="w-full h-full bg-zinc-900/80 flex items-center justify-center"
+                              className="w-full h-full bg-subtle flex items-center justify-center"
                             >
-                              <Package className="w-4 h-4 text-zinc-700" />
+                              <Package className="w-4 h-4 text-ink-muted" />
                             </div>
                           ),
                         )}
                       </div>
                     ) : (
-                      <div className="w-full h-full bg-gradient-to-br from-purple-950/40 via-zinc-900 to-zinc-950 flex items-center justify-center">
-                        <Store className="w-7 h-7 text-zinc-700" />
+                      <div className="w-full h-full bg-gradient-to-br from-hero-from via-subtle to-hero-to flex items-center justify-center">
+                        <Store className="w-7 h-7 text-ink-muted" />
                       </div>
                     )}
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent pointer-events-none" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent pointer-events-none" />
                   </div>
+
                   <div className="px-5 pt-4 pb-4 space-y-3">
                     <div className="flex items-start justify-between gap-3">
                       <div className="flex items-center gap-3 min-w-0">
-                        <div className="-mt-9 relative z-10 w-14 h-14 rounded-2xl overflow-hidden border-2 border-zinc-950 bg-zinc-900 shrink-0 shadow-lg flex items-center justify-center">
+                        <div className="-mt-9 relative z-10 w-14 h-14 rounded-2xl overflow-hidden border-[3px] border-surface bg-subtle shrink-0 shadow-card flex items-center justify-center">
                           {shop.photoURL ? (
                             <img
                               src={shop.photoURL}
@@ -321,18 +342,18 @@ const ShopsPage: React.FC = () => {
                               className="w-full h-full object-cover"
                             />
                           ) : (
-                            <span className="text-lg font-extrabold text-purple-400">
+                            <span className="text-lg font-extrabold text-accent-text">
                               {shop.name.charAt(0).toUpperCase()}
                             </span>
                           )}
                         </div>
                         <div className="min-w-0">
-                          <h2 className="text-base font-bold text-white group-hover:text-purple-300 transition-colors truncate">
+                          <h2 className="text-base font-bold text-ink group-hover:text-accent-text transition-colors truncate">
                             {shop.name}
                           </h2>
-                          <div className="flex items-center gap-1.5 text-xs text-zinc-400 truncate">
+                          <div className="flex items-center gap-1.5 text-xs text-ink-muted truncate">
                             {shop.username && (
-                              <span className="text-purple-400 font-medium truncate">
+                              <span className="text-accent-text font-medium truncate">
                                 @{shop.username}
                               </span>
                             )}
@@ -342,35 +363,36 @@ const ShopsPage: React.FC = () => {
                         </div>
                       </div>
                     </div>
-                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-zinc-400 tabular-nums">
+
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-ink-muted tabular-nums">
                       <span>
-                        <strong className="text-zinc-200 font-semibold">{shop.productCount}</strong>{' '}
+                        <strong className="text-ink font-semibold">{shop.productCount}</strong>{' '}
                         {shop.productCount === 1 ? 'item' : 'items'}
                       </span>
-                      <span className="text-zinc-600">·</span>
+                      <span>·</span>
                       <span>
-                        <strong className="text-zinc-200 font-semibold">
-                          {shop.followerCount}
-                        </strong>{' '}
+                        <strong className="text-ink font-semibold">{shop.followerCount}</strong>{' '}
                         {shop.followerCount === 1 ? 'follower' : 'followers'}
                       </span>
                       {shop.averageRating !== null && (
                         <>
-                          <span className="text-zinc-600">·</span>
-                          <span className="inline-flex items-center gap-1 text-zinc-200 font-semibold">
-                            <Star className="w-3.5 h-3.5 text-amber-400 fill-amber-400" />
+                          <span>·</span>
+                          <span className="inline-flex items-center gap-1 text-ink font-semibold">
+                            <Star className="w-3.5 h-3.5 text-warning fill-warning" />
                             {shop.averageRating}
-                            <span className="text-zinc-500 font-normal">({shop.reviewCount})</span>
+                            <span className="text-ink-muted font-normal">({shop.reviewCount})</span>
                           </span>
                         </>
                       )}
                     </div>
-                    <p className="text-xs text-zinc-400 leading-relaxed line-clamp-2 min-h-[2.25rem]">
-                      {shop.bio || 'Independent storefront on shopconn.'}
+
+                    <p className="text-xs text-ink-secondary leading-relaxed line-clamp-2 min-h-[2.25rem]">
+                      {shop.bio || 'Independent storefront on SHOPCONN.'}
                     </p>
                   </div>
                 </div>
-                <div className="px-5 pb-5 pt-2 flex items-center gap-2.5 border-t border-zinc-800/40">
+
+                <div className="px-5 pb-5 pt-3 flex items-center gap-2.5 border-t border-line-subtle">
                   <button
                     type="button"
                     onClick={(e) => {
@@ -384,9 +406,9 @@ const ShopsPage: React.FC = () => {
                         },
                       });
                     }}
-                    className="flex-1 py-2.5 px-4 bg-zinc-800/80 hover:bg-purple-600 text-white rounded-xl text-xs font-bold transition-colors flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer"
+                    className="flex-1 py-2.5 px-4 bg-subtle hover:bg-cta text-ink hover:text-cta-fg rounded-full text-xs font-semibold transition-colors flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer"
                   >
-                    <span>Visit Shop</span>
+                    <span>Visit shop</span>
                     <ArrowRight className="w-3.5 h-3.5" />
                   </button>
                   {!isOwnShop && (
@@ -395,10 +417,10 @@ const ShopsPage: React.FC = () => {
                       disabled={togglingFollowId === shop.id}
                       onClick={(e) => handleToggleFollow(e, shop)}
                       className={cn(
-                        'py-2.5 px-3.5 rounded-xl text-xs font-bold border transition-all flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer',
+                        'py-2.5 px-4 rounded-full text-xs font-semibold border transition-[transform,background-color,border-color,color,opacity,box-shadow] flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer',
                         shop.isFollowing
-                          ? 'bg-purple-600/15 border-purple-500/40 text-purple-300 hover:bg-purple-600/25'
-                          : 'bg-zinc-950 border-zinc-800 text-zinc-300 hover:text-white hover:border-zinc-700',
+                          ? 'bg-accent-soft border-accent-border text-accent-text hover:bg-accent-border/40'
+                          : 'bg-surface border-line text-ink hover:border-line-strong hover:bg-subtle',
                       )}
                     >
                       {shop.isFollowing ? (
@@ -420,31 +442,31 @@ const ShopsPage: React.FC = () => {
           })}
         </div>
       ) : (
-        <div className="flex flex-col items-center justify-center py-20 px-6 text-center bg-zinc-900/20 rounded-3xl border border-zinc-900">
-          <div className="w-14 h-14 rounded-2xl bg-zinc-900 border border-zinc-800 flex items-center justify-center mb-4">
-            <Store className="text-zinc-500 w-7 h-7" />
+        <div className="flex flex-col items-center justify-center py-20 px-6 text-center bg-surface rounded-3xl border border-line-subtle">
+          <div className="w-14 h-14 rounded-full bg-subtle border border-line-subtle flex items-center justify-center mb-4">
+            <Store className="text-ink-muted w-6 h-6" />
           </div>
-          <h3 className="text-base font-bold text-white">No open shops found</h3>
-          <p className="text-zinc-500 text-xs mt-1.5 max-w-sm leading-relaxed">
+          <h3 className="text-base font-bold text-ink">No open shops found</h3>
+          <p className="text-ink-muted text-xs mt-1.5 max-w-sm leading-relaxed">
             {hasActiveFilters
-              ? 'No shops match your filters.'
-              : 'No shops listed yet. Be the first!'}
+              ? 'No shops match your current filters.'
+              : 'No shops listed yet. Be the first creator to launch.'}
           </p>
           {hasActiveFilters ? (
             <button
               onClick={resetFilters}
-              className="mt-5 px-4 py-2 bg-purple-600 hover:bg-purple-500 text-white rounded-xl text-xs font-bold transition-all cursor-pointer"
+              className="mt-5 px-5 py-2.5 bg-cta hover:bg-cta-hover text-cta-fg rounded-full text-xs font-semibold transition-[transform,background-color,border-color,color,opacity,box-shadow] cursor-pointer"
             >
-              Reset Filters
+              Reset filters
             </button>
           ) : (
             <button
               onClick={() =>
                 navigate(user && !user.isLocalGuest ? `/seller/${user.uid}` : '/profile')
               }
-              className="mt-5 px-4 py-2 bg-purple-600 hover:bg-purple-500 text-white rounded-xl text-xs font-bold transition-all cursor-pointer"
+              className="mt-5 px-5 py-2.5 bg-cta hover:bg-cta-hover text-cta-fg rounded-full text-xs font-semibold transition-[transform,background-color,border-color,color,opacity,box-shadow] cursor-pointer"
             >
-              Open Your Shop
+              Open your shop
             </button>
           )}
         </div>

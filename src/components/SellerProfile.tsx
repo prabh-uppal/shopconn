@@ -506,20 +506,20 @@ const SellerProfile: React.FC = () => {
     for (let i = 1; i <= 5; i++) {
       if (i <= adjustedFullStars) {
         stars.push(
-          <Star key={i} className={`${sizeClass} text-amber-500 fill-amber-500`} />
+          <Star key={i} className={`${sizeClass} text-warning fill-warning`} />
         );
       } else if (i === adjustedFullStars + 1 && hasHalfStar) {
         stars.push(
           <div key={i} className="relative inline-block" style={{ width: '1em', height: '1em' }}>
-            <Star className={`${sizeClass} text-zinc-700 fill-zinc-700 absolute inset-0`} />
+            <Star className={`${sizeClass} text-ink-muted fill-muted absolute inset-0`} />
             <div className="absolute top-0 left-0 overflow-hidden w-1/2 h-full">
-              <Star className={`${sizeClass} text-amber-500 fill-amber-500 max-w-none`} />
+              <Star className={`${sizeClass} text-warning fill-warning max-w-none`} />
             </div>
           </div>
         );
       } else {
         stars.push(
-          <Star key={i} className={`${sizeClass} text-zinc-700 fill-zinc-700`} />
+          <Star key={i} className={`${sizeClass} text-ink-muted fill-muted`} />
         );
       }
     }
@@ -672,25 +672,25 @@ const SellerProfile: React.FC = () => {
 
   if (loading) {
     return (
-      <div className="max-w-2xl mx-auto bg-zinc-950 min-h-screen pb-24 text-zinc-100">
+      <div className="max-w-2xl mx-auto bg-canvas min-h-dvh pb-24 text-ink">
         <div className="relative">
-          <div className="h-48 w-full bg-zinc-900 animate-pulse" />
+          <div className="h-48 w-full bg-surface animate-pulse" />
           <button 
             onClick={() => navigate(-1)}
-            className="absolute top-4 left-4 z-20 p-2.5 bg-zinc-950/80 backdrop-blur rounded-xl text-zinc-400 hover:text-white transition-all shadow-2xl"
+            className="absolute top-4 left-4 z-20 p-2.5 bg-scrim backdrop-blur rounded-xl text-scrim-fg hover:opacity-90 transition-[transform,background-color,border-color,color,opacity,box-shadow] shadow-card cursor-pointer"
           >
             <ArrowLeft className="w-4 h-4" />
           </button>
         </div>
-        <header className="bg-zinc-900 px-5 pt-0 pb-6 rounded-b-[32px] shadow-lg border-b border-zinc-800 relative -mt-8 z-10 mx-4 animate-pulse">
+        <header className="bg-surface px-5 pt-0 pb-6 rounded-b-[32px] shadow-lg border-b border-line relative -mt-8 z-10 mx-4 animate-pulse">
           <div className="flex flex-col items-center">
-            <div className="w-20 h-20 rounded-2xl bg-zinc-800 -mt-10 mb-2 border-2 border-zinc-900 ring-2 ring-zinc-800/80" />
-            <div className="h-6 w-32 bg-zinc-800 rounded-lg mt-2 mb-1" />
-            <div className="h-4 w-24 bg-zinc-800 rounded-lg" />
+            <div className="w-20 h-20 rounded-2xl bg-subtle -mt-10 mb-2 border-2 border-line-subtle ring-2 ring-line" />
+            <div className="h-6 w-32 bg-subtle rounded-lg mt-2 mb-1" />
+            <div className="h-4 w-24 bg-subtle rounded-lg" />
           </div>
         </header>
         <div className="p-5 flex justify-center mt-10">
-          <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-purple-500" />
+          <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-accent" />
         </div>
       </div>
     );
@@ -698,9 +698,9 @@ const SellerProfile: React.FC = () => {
 
   if (!seller) {
     return (
-      <div className="min-h-screen bg-zinc-950 text-white p-6 pt-24 text-center">
-        <p className="text-zinc-500 mb-4">Seller not found</p>
-        <button onClick={() => navigate(-1)} className="text-purple-400 font-bold">Go Back</button>
+      <div className="min-h-dvh bg-canvas text-ink p-6 pt-24 text-center">
+        <p className="text-ink-muted mb-4">Seller not found</p>
+        <button onClick={() => navigate(-1)} className="text-accent-text font-bold">Go Back</button>
       </div>
     );
   }
@@ -710,17 +710,17 @@ const SellerProfile: React.FC = () => {
   if (!isSeller) {
     if (!isOwner) {
       return (
-        <div className="min-h-screen bg-zinc-950 text-white flex flex-col items-center justify-center p-6 text-center">
-          <div className="w-20 h-20 bg-zinc-900 rounded-[28px] border border-zinc-800 flex items-center justify-center mb-6">
-            <Store className="w-10 h-10 text-zinc-500" />
+        <div className="min-h-dvh bg-canvas text-ink flex flex-col items-center justify-center p-6 text-center">
+          <div className="w-20 h-20 bg-surface rounded-3xl border border-line flex items-center justify-center mb-6">
+            <Store className="w-10 h-10 text-ink-muted" />
           </div>
-          <h2 className="text-2xl font-black text-white mb-2">Shop Not Setup</h2>
-          <p className="text-zinc-500 text-sm max-w-xs mx-auto leading-relaxed mb-6">
+          <h2 className="text-2xl font-black text-ink mb-2">Shop Not Setup</h2>
+          <p className="text-ink-muted text-sm max-w-xs mx-auto leading-relaxed mb-6">
             This user is currently a buyer on shopconn and has not set up their shop page yet.
           </p>
           <button 
             onClick={() => navigate(-1)} 
-            className="px-6 py-2.5 bg-zinc-900 hover:bg-zinc-850 hover:text-white text-zinc-400 font-bold border border-zinc-850 rounded-xl text-xs uppercase tracking-wider transition-all cursor-pointer"
+            className="px-6 py-2.5 bg-surface hover:bg-subtle hover:text-ink text-ink-secondary font-bold border border-line rounded-xl text-xs uppercase tracking-wider transition-[transform,background-color,border-color,color,opacity,box-shadow] cursor-pointer"
           >
             Go Back
           </button>
@@ -730,18 +730,18 @@ const SellerProfile: React.FC = () => {
 
     if (!readyToCreate) {
       return (
-        <div className="max-w-md mx-auto min-h-screen bg-zinc-950 text-zinc-100 flex flex-col justify-center px-6 py-12">
-          <div className="bg-zinc-900/40 border border-zinc-900/60 rounded-[40px] p-8 text-center relative overflow-hidden shadow-2xl">
-            <div className="absolute top-0 right-0 w-24 h-24 bg-purple-500/10 rounded-full blur-2xl animate-pulse" />
-            <div className="absolute bottom-0 left-0 w-24 h-24 bg-pink-500/10 rounded-full blur-2xl animate-pulse" />
+        <div className="max-w-md mx-auto min-h-dvh bg-canvas text-ink flex flex-col justify-center px-6 py-12">
+          <div className="bg-surface border border-line-subtle rounded-3xl p-8 text-center relative overflow-hidden shadow-2xl">
+            <div className="absolute top-0 right-0 w-24 h-24 bg-accent-soft rounded-full blur-2xl" />
+            <div className="absolute bottom-0 left-0 w-24 h-24 bg-accent-soft rounded-full blur-2xl" />
 
             <div className="relative z-10">
-              <div className="w-20 h-20 bg-purple-900/20 rounded-[28px] flex items-center justify-center mx-auto mb-6 border border-purple-500/15">
-                <Store className="w-10 h-10 text-purple-400 animate-bounce duration-1000" />
+              <div className="w-20 h-20 bg-accent-soft rounded-3xl flex items-center justify-center mx-auto mb-6 border border-accent-border">
+                <Store className="w-10 h-10 text-accent-text " />
               </div>
 
-              <h2 className="text-2xl font-black text-white leading-tight">Ready to create a shop?</h2>
-              <p className="text-sm text-zinc-400 leading-relaxed mt-3 mb-8">
+              <h2 className="text-2xl font-black text-ink leading-tight">Ready to create a shop?</h2>
+              <p className="text-sm text-ink-secondary leading-relaxed mt-3 mb-8">
                 Create your shopconn shop page to start sharing and listing your handmade crafts, vintage items, or home goods. Set up a beautiful custom storefront in seconds!
               </p>
 
@@ -749,14 +749,14 @@ const SellerProfile: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setReadyToCreate(true)}
-                  className="w-full bg-purple-600 hover:bg-purple-700 text-white py-4 rounded-2xl font-bold uppercase tracking-wider text-xs transition-all active:scale-95 shadow-lg shadow-purple-900/20 cursor-pointer"
+                  className="w-full bg-accent hover:bg-accent-hover text-accent-fg py-4 rounded-2xl font-bold uppercase tracking-wider text-xs transition-[transform,background-color,border-color,color,opacity,box-shadow] active:scale-95 shadow-lg shadow-accent cursor-pointer"
                 >
                   Yes, Create My Shop
                 </button>
                 <button
                   type="button"
                   onClick={() => navigate('/')}
-                  className="w-full bg-zinc-900 hover:bg-zinc-800 text-zinc-400 font-bold py-4 rounded-2xl text-xs uppercase tracking-wider transition-all cursor-pointer"
+                  className="w-full bg-surface hover:bg-subtle text-ink-secondary font-bold py-4 rounded-2xl text-xs uppercase tracking-wider transition-[transform,background-color,border-color,color,opacity,box-shadow] cursor-pointer"
                 >
                   No, Stay as Buyer
                 </button>
@@ -769,34 +769,34 @@ const SellerProfile: React.FC = () => {
 
     // Interactive Shop Customization Form
     return (
-      <div className="max-w-2xl mx-auto bg-zinc-950 min-h-screen pb-24 text-zinc-100 p-6">
+      <div className="max-w-2xl mx-auto bg-canvas min-h-dvh pb-24 text-ink p-6">
         <div className="flex items-center gap-4 mb-8">
           <button 
             type="button"
             onClick={() => setReadyToCreate(false)}
-            className="p-3.5 bg-zinc-900 hover:bg-zinc-850 rounded-2xl text-zinc-400 hover:text-white transition-all border border-zinc-805 cursor-pointer"
+            className="p-3.5 bg-surface hover:bg-subtle rounded-2xl text-ink-secondary hover:text-ink transition-[transform,background-color,border-color,color,opacity,box-shadow] border border-line cursor-pointer"
           >
             <ArrowLeft className="w-5 h-5" />
           </button>
           <div>
-            <h2 className="text-2xl font-black text-white tracking-tight">Create Your Shop Page</h2>
-            <p className="text-xs text-zinc-500 mt-0.5">Customize your digital storefront branding details</p>
+            <h2 className="text-2xl font-black text-ink tracking-tight">Create Your Shop Page</h2>
+            <p className="text-xs text-ink-muted mt-0.5">Customize your digital storefront branding details</p>
           </div>
         </div>
 
         <form onSubmit={handleCreateShop} className="space-y-6">
           {/* Banner Selector Block */}
           <div>
-            <label className="text-xs font-bold text-zinc-400 uppercase tracking-wider mb-2 block">Shop Banner</label>
-            <div className="h-44 w-full bg-zinc-900 rounded-[24px] overflow-hidden relative border border-zinc-800/80 flex items-center justify-center group/banner border-dashed">
+            <label className="text-xs font-bold text-ink-secondary uppercase tracking-wider mb-2 block">Shop Banner</label>
+            <div className="h-44 w-full bg-surface rounded-[24px] overflow-hidden relative border border-line-subtle flex items-center justify-center group/banner border-dashed">
               {shopBanner ? (
                 <>
                   <img src={shopBanner} alt="" className="w-full h-full object-cover" />
-                  <div className="absolute inset-0 bg-black/50 flex items-center justify-center opacity-0 group-hover/banner:opacity-100 transition-opacity">
+                  <div className="absolute inset-0 bg-scrim flex items-center justify-center opacity-0 group-hover/banner:opacity-100 transition-opacity">
                     <button
                       type="button"
                       onClick={() => creationBannerInputRef.current?.click()}
-                      className="p-3.5 bg-purple-600 hover:bg-purple-700 transition-all rounded-2xl text-white cursor-pointer active:scale-95 shadow-lg flex items-center justify-center"
+                      className="p-3.5 bg-accent hover:bg-accent-hover transition-[transform,background-color,border-color,color,opacity,box-shadow] rounded-2xl text-accent-fg cursor-pointer active:scale-95 shadow-lg flex items-center justify-center"
                     >
                       <Camera className="w-5 h-5" />
                     </button>
@@ -805,18 +805,18 @@ const SellerProfile: React.FC = () => {
               ) : (
                 <div className="text-center p-4">
                   {uploadingBannerInCreation ? (
-                    <div className="w-8 h-8 border-2 border-purple-500 border-t-transparent rounded-full animate-spin mx-auto" />
+                    <div className="w-8 h-8 border-2 border-accent border-t-transparent rounded-full animate-spin mx-auto" />
                   ) : (
                     <>
-                      <ImageIcon className="w-10 h-10 text-zinc-650 mx-auto mb-2" />
+                      <ImageIcon className="w-10 h-10 text-ink-muted mx-auto mb-2" />
                       <button
                         type="button"
                         onClick={() => creationBannerInputRef.current?.click()}
-                        className="text-xs font-bold text-purple-400 hover:text-purple-300 cursor-pointer"
+                        className="text-xs font-bold text-accent-text hover:text-accent-text cursor-pointer"
                       >
                         Upload Custom Banner
                       </button>
-                      <p className="text-[10px] text-zinc-600 mt-1">Recommended dimension limit: 1200x600px</p>
+                      <p className="text-[10px] text-ink-muted mt-1">Recommended dimension limit: 1200x600px</p>
                     </>
                   )}
                 </div>
@@ -834,22 +834,22 @@ const SellerProfile: React.FC = () => {
           {/* Profile Logo and Shop Name Row */}
           <div className="flex flex-col sm:flex-row gap-6 items-center">
             <div className="relative group/logo">
-              <div className="w-24 h-24 rounded-[30px] overflow-hidden bg-zinc-900 border border-zinc-800 flex items-center justify-center text-zinc-600 font-bold relative">
+              <div className="w-24 h-24 rounded-2xl overflow-hidden bg-surface border border-line flex items-center justify-center text-ink-muted font-bold relative">
                 {shopPhoto ? (
                   <img src={shopPhoto} alt="" className="w-full h-full object-cover" />
                 ) : (
-                  <User className="w-8 h-8 text-zinc-700 font-bold" />
+                  <User className="w-8 h-8 text-ink-muted font-bold" />
                 )}
                 {uploadingPhotoInCreation && (
-                  <div className="absolute inset-0 bg-black/60 flex items-center justify-center">
-                    <div className="w-5 h-5 border-2 border-purple-500 border-t-transparent rounded-full animate-spin" />
+                  <div className="absolute inset-0 bg-scrim flex items-center justify-center">
+                    <div className="w-5 h-5 border-2 border-accent border-t-transparent rounded-full animate-spin" />
                   </div>
                 )}
               </div>
               <button
                 type="button"
                 onClick={() => creationPhotoInputRef.current?.click()}
-                className="absolute -bottom-1 -right-1 p-2 bg-purple-600 hover:bg-purple-700 rounded-xl text-white shadow-lg active:scale-90 transition-all cursor-pointer"
+                className="absolute -bottom-1 -right-1 p-2 bg-accent hover:bg-accent-hover rounded-xl text-accent-fg shadow-lg active:scale-90 transition-[transform,background-color,border-color,color,opacity,box-shadow] cursor-pointer"
               >
                 <Camera className="w-4 h-4" />
               </button>
@@ -864,24 +864,24 @@ const SellerProfile: React.FC = () => {
 
             <div className="flex-1 w-full space-y-4">
               <div>
-                <label className="text-xs font-bold text-zinc-400 uppercase tracking-wider mb-2 block">Shop Name</label>
+                <label className="text-xs font-bold text-ink-secondary uppercase tracking-wider mb-2 block">Shop Name</label>
                 <input
                   type="text"
                   required
-                  placeholder="Enter shop name..."
+                  placeholder="Enter shop name…"
                   value={shopName}
                   onChange={(e) => setShopName(e.target.value)}
-                  className="w-full bg-zinc-900 border border-zinc-800 rounded-2xl px-4 py-3.5 text-sm text-white focus:outline-none focus:border-purple-500 transition-colors"
+                  className="w-full bg-surface border border-line rounded-2xl px-4 py-3.5 text-sm text-ink focus:outline-none focus:border-accent transition-colors"
                 />
               </div>
 
               <div>
-                <label className="text-xs font-bold text-zinc-400 uppercase tracking-wider mb-2 block flex items-center justify-between">
+                <label className="text-xs font-bold text-ink-secondary uppercase tracking-wider mb-2 block flex items-center justify-between">
                   <span>Shop Username (Instagram Handle)</span>
-                  <span className="text-[10px] text-zinc-505 lowercase normal-case">Letters, numbers, '.', '_' only</span>
+                  <span className="text-[10px] text-ink-muted lowercase normal-case">Letters, numbers, '.', '_' only</span>
                 </label>
                 <div className="relative">
-                  <span className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-500 text-sm font-bold">@</span>
+                  <span className="absolute left-4 top-1/2 -translate-y-1/2 text-ink-muted text-sm font-bold">@</span>
                   <input
                     type="text"
                     required
@@ -893,11 +893,11 @@ const SellerProfile: React.FC = () => {
                       setShopUsername(val);
                       setUsernameError('');
                     }}
-                    className="w-full bg-zinc-900 border border-zinc-800 rounded-2xl pl-8 pr-4 py-3.5 text-sm text-white focus:outline-none focus:border-purple-500 transition-colors"
+                    className="w-full bg-surface border border-line rounded-2xl pl-8 pr-4 py-3.5 text-sm text-ink focus:outline-none focus:border-accent transition-colors"
                   />
                 </div>
                 {usernameError && (
-                  <p className="text-red-400 text-xs mt-1.5 font-semibold flex items-center gap-1.5 animate-pulse">
+                  <p className="text-danger-text text-xs mt-1.5 font-semibold flex items-center gap-1.5">
                     <AlertCircle className="w-3.5 h-3.5" /> {usernameError}
                   </p>
                 )}
@@ -907,12 +907,12 @@ const SellerProfile: React.FC = () => {
 
           {/* Bio input */}
           <div>
-            <label className="text-xs font-bold text-zinc-400 uppercase tracking-wider mb-2 block">Shop Bio</label>
+            <label className="text-xs font-bold text-ink-secondary uppercase tracking-wider mb-2 block">Shop Bio</label>
             <textarea
               placeholder="Tell buyers your story. What makes your shop unique? Do you accept custom orders or commissions?"
               value={shopBio}
               onChange={(e) => setShopBio(e.target.value)}
-              className="w-full bg-zinc-900 border border-zinc-800 rounded-2xl px-4 py-3.5 text-sm text-white focus:outline-none focus:border-purple-500 transition-colors min-h-[120px] resize-none placeholder:text-zinc-600"
+              className="w-full bg-surface border border-line rounded-2xl px-4 py-3.5 text-sm text-ink focus:outline-none focus:border-accent transition-colors min-h-[120px] resize-none placeholder:text-ink-muted"
             />
           </div>
 
@@ -920,12 +920,12 @@ const SellerProfile: React.FC = () => {
           <button
             type="submit"
             disabled={creatingShop || uploadingPhotoInCreation || uploadingBannerInCreation || !shopName.trim()}
-            className="w-full bg-white hover:bg-zinc-200 text-black py-4.5 rounded-[22px] font-bold uppercase tracking-wider text-xs transition-all active:scale-95 disabled:opacity-50 flex items-center justify-center gap-2 cursor-pointer shadow-lg mt-8"
+            className="w-full bg-cta hover:bg-cta-hover text-cta-fg py-4.5 rounded-2xl font-bold uppercase tracking-wider text-xs transition-[transform,background-color,border-color,color,opacity,box-shadow] active:scale-95 disabled:opacity-50 flex items-center justify-center gap-2 cursor-pointer shadow-lg mt-8"
           >
             {creatingShop ? (
               <>
-                <Loader2 className="w-4 h-4 animate-spin text-black" />
-                <span>Setting up your storefront...</span>
+                <Loader2 className="w-4 h-4 animate-spin text-cta-fg" />
+                <span>Setting up your storefront…</span>
               </>
             ) : (
               <>
@@ -940,24 +940,24 @@ const SellerProfile: React.FC = () => {
   }
 
   return (
-    <div className="max-w-2xl mx-auto bg-zinc-950 min-h-screen pb-24 text-zinc-100">
+    <div className="max-w-2xl mx-auto bg-canvas min-h-dvh pb-24 text-ink">
       <div className="relative group/banner">
-        <div className="h-48 w-full bg-zinc-900 overflow-hidden relative">
+        <div className="h-48 w-full bg-surface overflow-hidden relative">
           {seller.bannerURL ? (
             <img src={seller.bannerURL} alt="" className="w-full h-full object-cover" />
           ) : (
-            <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-zinc-900 to-zinc-800">
-              <ImageIcon className="w-12 h-12 text-zinc-800" />
+            <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-hero-from to-hero-to">
+              <ImageIcon className="w-12 h-12 text-ink-muted" />
             </div>
           )}
-          <div className="absolute inset-0 bg-black/20 opacity-0 group-hover/banner:opacity-100 transition-opacity" />
+          <div className="absolute inset-0 bg-black/25 opacity-0 group-hover/banner:opacity-100 transition-opacity" />
         </div>
 
         {isOwner && (
           <div className="absolute top-4 right-4 z-20">
             <button 
               onClick={openEditShopModal}
-              className="p-2.5 bg-zinc-950/80 backdrop-blur rounded-xl text-white hover:bg-purple-600 transition-all active:scale-95 flex items-center justify-center shadow-2xl animate-fade-in"
+              className="p-2.5 bg-scrim backdrop-blur rounded-xl text-accent-fg hover:bg-accent transition-[transform,background-color,border-color,color,opacity,box-shadow] active:scale-95 flex items-center justify-center shadow-2xl animate-fade-in"
               title="Edit Shop Page"
             >
               <Pencil className="w-4 h-4" />
@@ -967,28 +967,28 @@ const SellerProfile: React.FC = () => {
 
         <button 
           onClick={() => navigate(-1)}
-          className="absolute top-4 left-4 z-20 p-2.5 bg-zinc-950/80 backdrop-blur rounded-xl text-zinc-400 hover:text-white transition-all shadow-2xl"
+          className="absolute top-4 left-4 z-20 p-2.5 bg-scrim backdrop-blur rounded-xl text-scrim-fg hover:opacity-90 transition-[transform,background-color,border-color,color,opacity,box-shadow] shadow-card cursor-pointer"
         >
           <ArrowLeft className="w-4 h-4" />
         </button>
       </div>
 
-      <header className="bg-zinc-900 px-5 pt-0 pb-6 rounded-b-[32px] shadow-lg border-b border-zinc-800 relative -mt-8 z-10 mx-4">
+      <header className="bg-surface px-5 pt-0 pb-6 rounded-3xl shadow-card border border-line-subtle relative -mt-8 z-10 mx-4">
         <div className="flex flex-col items-center">
-          <div className="w-20 h-20 rounded-2xl overflow-hidden border-2 border-zinc-900 ring-2 ring-zinc-800/80 -mt-10 mb-2 bg-zinc-800 flex items-center justify-center">
+          <div className="w-20 h-20 rounded-full overflow-hidden border-[3px] border-surface ring-2 ring-line-subtle -mt-10 mb-2 bg-subtle flex items-center justify-center shadow-card">
             {seller.photoURL ? (
               <img src={seller.photoURL} alt="" className="w-full h-full object-cover shadow-2xl" />
             ) : (
-              <User className="w-10 h-10 text-zinc-500" />
+              <User className="w-10 h-10 text-ink-muted" />
             )}
           </div>
-          <h2 className="text-2xl font-black text-white text-center">{seller.displayName}</h2>
+          <h2 className="text-2xl font-black text-ink text-center">{seller.displayName}</h2>
           {seller.username && (
-            <p className="text-purple-400 text-sm font-semibold mt-1 text-center bg-purple-950/20 px-3.5 py-1 rounded-full border border-purple-500/20 select-all tracking-wide">
+            <p className="text-accent-text text-sm font-semibold mt-1 text-center bg-accent-soft px-3.5 py-1 rounded-full border border-accent-border select-all tracking-wide">
               @{seller.username}
             </p>
           )}
-          <p className="text-zinc-500 text-[10px] font-bold uppercase tracking-widest mt-2">Verified {isSeller ? 'seller' : seller.role}</p>
+          <p className="text-ink-muted text-[10px] font-bold uppercase tracking-widest mt-2">Verified {isSeller ? 'seller' : seller.role}</p>
           
           <div className="w-full max-w-sm mt-3 relative group">
             {isEditingBio ? (
@@ -997,40 +997,40 @@ const SellerProfile: React.FC = () => {
                   autoFocus
                   value={bioInput}
                   onChange={(e) => setBioInput(e.target.value)}
-                  placeholder="Tell your story..."
-                  className="w-full bg-zinc-950 border border-zinc-800 rounded-2xl p-4 text-sm text-zinc-300 outline-none focus:ring-2 focus:ring-purple-500 min-h-[100px] resize-none"
+                  placeholder="Tell your story…"
+                  className="w-full bg-canvas border border-line rounded-2xl p-4 text-sm text-ink-secondary outline-none focus:ring-2 focus:ring-accent/25 min-h-[100px] resize-none"
                 />
                 <div className="flex gap-2 justify-end">
                   <button 
                     onClick={() => setIsEditingBio(false)}
-                    className="p-2 text-zinc-500 hover:text-white transition-colors"
+                    className="p-2 text-ink-muted hover:text-ink transition-colors"
                   >
                     <X className="w-5 h-5" />
                   </button>
                   <button 
                     onClick={saveBio}
                     disabled={updatingBio}
-                    className="bg-purple-600 text-white px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 disabled:opacity-50"
+                    className="bg-accent text-accent-fg px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 disabled:opacity-50"
                   >
                     <Save className="w-4 h-4" />
-                    {updatingBio ? 'Saving...' : 'Save Bio'}
+                    {updatingBio ? 'Saving…' : 'Save Bio'}
                   </button>
                 </div>
               </div>
             ) : (
               <div className="relative">
                 {seller.bio ? (
-                  <p className="text-zinc-400 text-sm text-center leading-relaxed whitespace-pre-wrap">
+                  <p className="text-ink-secondary text-sm text-center leading-relaxed whitespace-pre-wrap">
                     {seller.bio}
                   </p>
                 ) : isOwner ? (
-                  <p className="text-zinc-650 text-sm italic text-center">Add a bio to tell users about your shop...</p>
+                  <p className="text-ink-muted text-sm italic text-center">Add a bio to tell users about your shop...</p>
                 ) : null}
                 
                 {isOwner && (
                   <button 
                     onClick={() => setIsEditingBio(true)}
-                    className="absolute -right-8 top-0 p-2 text-zinc-600 hover:text-purple-400 opacity-0 group-hover:opacity-100 transition-all"
+                    className="absolute -right-8 top-0 p-2 text-ink-muted hover:text-accent-text opacity-0 group-hover:opacity-100 transition-[transform,background-color,border-color,color,opacity,box-shadow]"
                   >
                     <Edit2 className="w-4 h-4" />
                   </button>
@@ -1041,21 +1041,21 @@ const SellerProfile: React.FC = () => {
 
           <div className="flex gap-6 mt-6">
             <div className="text-center">
-              <p className="text-lg font-bold text-white">{followerCount}</p>
-              <p className="text-[10px] font-bold text-zinc-500 uppercase tracking-widest">Followers</p>
+              <p className="text-lg font-bold text-ink">{followerCount}</p>
+              <p className="text-[10px] font-bold text-ink-muted uppercase tracking-widest">Followers</p>
             </div>
-            <div className="text-center border-l border-zinc-800 pl-6">
-              <p className="text-lg font-bold text-white">{products.length}</p>
-              <p className="text-[10px] font-bold text-zinc-500 uppercase tracking-widest">Total-product</p>
+            <div className="text-center border-l border-line pl-6">
+              <p className="text-lg font-bold text-ink">{products.length}</p>
+              <p className="text-[10px] font-bold text-ink-muted uppercase tracking-widest">Products</p>
             </div>
-            <div className="text-center border-l border-zinc-800 pl-6 flex flex-col items-center justify-center">
+            <div className="text-center border-l border-line pl-6 flex flex-col items-center justify-center">
               <div className="flex items-center gap-1.5 h-7">
-                <span className="text-lg font-bold text-white leading-none">
+                <span className="text-lg font-bold text-ink leading-none">
                   {averageRating !== null ? averageRating : 'N/A'}
                 </span>
                 {averageRating !== null && renderStars(averageRating, "w-3.5 h-3.5")}
               </div>
-              <p className="text-[10px] font-bold text-zinc-500 uppercase tracking-widest mt-0.5">
+              <p className="text-[10px] font-bold text-ink-muted uppercase tracking-widest mt-0.5">
                 Rating ({totalReviewsCount})
               </p>
             </div>
@@ -1065,7 +1065,7 @@ const SellerProfile: React.FC = () => {
             {isOwner ? (
               <button 
                 onClick={() => navigate('/create')}
-                className="flex-1 bg-purple-600 text-white py-3 rounded-xl font-bold text-sm shadow-md shadow-purple-900/20 hover:bg-purple-700 transition-all active:scale-95 flex items-center justify-center gap-2"
+                className="flex-1 bg-accent text-accent-fg py-3 rounded-xl font-bold text-sm shadow-md shadow-accent hover:bg-accent-hover transition-[transform,background-color,border-color,color,opacity,box-shadow] active:scale-95 flex items-center justify-center gap-2"
               >
                 <PlusSquare className="w-5 h-5" />
                 Add Product
@@ -1074,10 +1074,10 @@ const SellerProfile: React.FC = () => {
               <button 
                 onClick={toggleFollow}
                 className={cn(
-                  "flex-1 py-3 rounded-xl font-bold text-sm transition-all active:scale-95 flex items-center justify-center gap-2",
+                  "flex-1 py-3 rounded-xl font-bold text-sm transition-[transform,background-color,border-color,color,opacity,box-shadow] active:scale-95 flex items-center justify-center gap-2",
                   isFollowing 
-                    ? "bg-zinc-800 text-zinc-300 border border-zinc-700" 
-                    : "bg-purple-600 text-white shadow-md shadow-purple-900/20 hover:bg-purple-700"
+                    ? "bg-subtle text-ink-secondary border border-line-strong" 
+                    : "bg-accent text-accent-fg shadow-md shadow-accent hover:bg-accent-hover"
                 )}
               >
                 {isFollowing ? (
@@ -1092,7 +1092,7 @@ const SellerProfile: React.FC = () => {
             )}
             <button 
               onClick={() => triggerToast('Sorry we are working on it, it will come soon')}
-              className="flex-1 bg-zinc-800 text-white py-3 rounded-xl font-bold text-sm flex items-center justify-center gap-2 hover:bg-zinc-700 transition-colors"
+              className="flex-1 bg-subtle text-ink py-3 rounded-xl font-bold text-sm flex items-center justify-center gap-2 hover:bg-muted transition-colors"
             >
               <MessageSquare className="w-5 h-5" /> Message
             </button>
@@ -1101,19 +1101,19 @@ const SellerProfile: React.FC = () => {
       </header>
 
       <div className="px-6 py-8 animate-fade-in">
-        <div className="mb-6 border-b border-zinc-800 pb-3 relative">
+        <div className="mb-6 border-b border-line pb-3 relative">
           <div className={cn("grid w-full", isOwner ? "grid-cols-3" : "grid-cols-2")}>
             <div className="flex justify-center">
               <button
                 onClick={() => setActiveTab('products')}
                 className={cn(
-                  "pb-2 font-black text-xs tracking-wider uppercase transition-all relative cursor-pointer",
-                  activeTab === 'products' ? "text-purple-400" : "text-zinc-500 hover:text-zinc-300"
+                  "pb-2 font-black text-xs tracking-wider uppercase transition-[transform,background-color,border-color,color,opacity,box-shadow] relative cursor-pointer",
+                  activeTab === 'products' ? "text-accent-text" : "text-ink-muted hover:text-ink-secondary"
                 )}
               >
                 Products
                 {activeTab === 'products' && (
-                  <motion.div layoutId="profileActiveIndicator" className="absolute bottom-0 left-0 right-0 h-0.5 bg-purple-500" />
+                  <motion.div layoutId="profileActiveIndicator" className="absolute bottom-0 left-0 right-0 h-0.5 bg-accent" />
                 )}
               </button>
             </div>
@@ -1121,13 +1121,13 @@ const SellerProfile: React.FC = () => {
               <button
                 onClick={() => setActiveTab('reviews')}
                 className={cn(
-                  "pb-2 font-black text-xs tracking-wider uppercase transition-all relative cursor-pointer",
-                  activeTab === 'reviews' ? "text-purple-400" : "text-zinc-500 hover:text-zinc-300"
+                  "pb-2 font-black text-xs tracking-wider uppercase transition-[transform,background-color,border-color,color,opacity,box-shadow] relative cursor-pointer",
+                  activeTab === 'reviews' ? "text-accent-text" : "text-ink-muted hover:text-ink-secondary"
                 )}
               >
                 Reviews
                 {activeTab === 'reviews' && (
-                  <motion.div layoutId="profileActiveIndicator" className="absolute bottom-0 left-0 right-0 h-0.5 bg-purple-500" />
+                  <motion.div layoutId="profileActiveIndicator" className="absolute bottom-0 left-0 right-0 h-0.5 bg-accent" />
                 )}
               </button>
             </div>
@@ -1136,13 +1136,13 @@ const SellerProfile: React.FC = () => {
                 <button
                   onClick={() => setActiveTab('sold')}
                   className={cn(
-                    "pb-2 font-black text-xs tracking-wider uppercase transition-all relative cursor-pointer",
-                    activeTab === 'sold' ? "text-purple-400" : "text-zinc-500 hover:text-zinc-300"
+                    "pb-2 font-black text-xs tracking-wider uppercase transition-[transform,background-color,border-color,color,opacity,box-shadow] relative cursor-pointer",
+                    activeTab === 'sold' ? "text-accent-text" : "text-ink-muted hover:text-ink-secondary"
                   )}
                 >
                   Sold Items
                   {activeTab === 'sold' && (
-                    <motion.div layoutId="profileActiveIndicator" className="absolute bottom-0 left-0 right-0 h-0.5 bg-purple-500" />
+                    <motion.div layoutId="profileActiveIndicator" className="absolute bottom-0 left-0 right-0 h-0.5 bg-accent" />
                   )}
                 </button>
               </div>
@@ -1152,7 +1152,7 @@ const SellerProfile: React.FC = () => {
             <div className="absolute right-0 top-0 h-full flex items-center pr-2">
               <button
                 onClick={() => setIsAddingReview(true)}
-                className="bg-purple-600/10 text-purple-450 hover:bg-purple-600 hover:text-white transition-all font-bold text-xs py-1.5 px-3 rounded-lg flex items-center gap-1 active:scale-95 cursor-pointer border border-purple-500/10"
+                className="bg-accent-soft text-accent-text hover:bg-accent hover:text-accent-fg transition-[transform,background-color,border-color,color,opacity,box-shadow] font-bold text-xs py-1.5 px-3 rounded-lg flex items-center gap-1 active:scale-95 cursor-pointer border border-accent-border"
               >
                 <Pencil className="w-3 h-3" />
                 Write Review
@@ -1170,7 +1170,7 @@ const SellerProfile: React.FC = () => {
                   initial={{ opacity: 0, scale: 0.9 }}
                   animate={{ opacity: 1, scale: 1 }}
                   onClick={() => navigate(`/product/${product.id}`)}
-                  className="bg-zinc-900 rounded-xl overflow-hidden border border-zinc-805 group relative cursor-pointer hover:border-purple-500/40 transition-colors"
+                  className="bg-surface rounded-xl overflow-hidden border border-line group relative cursor-pointer hover:border-accent-border transition-colors"
                 >
                   {/* Delete button overlay for authorized owner */}
                   {isOwner && (
@@ -1179,14 +1179,14 @@ const SellerProfile: React.FC = () => {
                         e.stopPropagation();
                         setProductToDelete(product.id);
                       }}
-                      className="absolute top-2.5 right-2.5 z-10 p-2 rounded-xl bg-black/60 hover:bg-red-650 text-zinc-400 hover:text-red-400 border border-white/5 shadow-md active:scale-90 transition-all opacity-0 group-hover:opacity-100 focus:opacity-100"
+                      className="absolute top-2.5 right-2.5 z-10 p-2 rounded-xl bg-scrim hover:bg-danger text-scrim-fg shadow-md cursor-pointer active:scale-90 transition-[transform,background-color,border-color,color,opacity,box-shadow] opacity-0 group-hover:opacity-100 focus:opacity-100"
                       title="Delete Product"
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
                   )}
 
-                  <div className="aspect-square bg-zinc-800 overflow-hidden relative">
+                  <div className="aspect-square bg-subtle overflow-hidden relative">
                     {product.type === 'reel' && product.videoUrl ? (
                       <video
                         src={product.videoUrl}
@@ -1210,8 +1210,8 @@ const SellerProfile: React.FC = () => {
                     )}
                   </div>
                   <div className="p-3">
-                    <h4 className="font-bold text-white text-sm truncate">{product.title}</h4>
-                    <p className="text-purple-400 font-bold text-sm mt-1 mb-2">{formatCurrency(product.price)}</p>
+                    <h4 className="font-bold text-ink text-sm truncate">{product.title}</h4>
+                    <p className="text-accent-text font-bold text-sm mt-1 mb-2">{formatCurrency(product.price)}</p>
                     {!isOwner && (
                       <button
                         type="button"
@@ -1219,7 +1219,7 @@ const SellerProfile: React.FC = () => {
                           e.stopPropagation();
                           navigate(`/product/${product.id}`);
                         }}
-                        className="w-full mt-2 bg-white text-black py-2 rounded-lg font-bold text-xs hover:bg-zinc-200 transition-colors flex items-center justify-center cursor-pointer shadow-md"
+                        className="w-full mt-2 bg-cta hover:bg-cta-hover text-cta-fg py-2 rounded-full font-semibold text-xs transition-colors flex items-center justify-center cursor-pointer shadow-md"
                       >
                         Open
                       </button>
@@ -1231,43 +1231,43 @@ const SellerProfile: React.FC = () => {
 
             {products.length === 0 && (
               <div className="text-center py-12">
-                <p className="text-zinc-650 italic">No products listed by this seller yet.</p>
+                <p className="text-ink-muted italic">No products listed by this seller yet.</p>
               </div>
             )}
           </>
         ) : activeTab === 'reviews' ? (
           <div className="space-y-4">
             {reviews.map((r) => (
-              <div key={r.id} className="p-4 bg-zinc-900/40 border border-zinc-800/80 rounded-2xl flex gap-3.5 animate-fade-in shadow-sm">
-                <div className="w-9 h-9 rounded-xl bg-zinc-850 overflow-hidden shrink-0 border border-zinc-800 flex items-center justify-center">
+              <div key={r.id} className="p-4 bg-surface border border-line-subtle rounded-2xl flex gap-3.5 animate-fade-in shadow-sm">
+                <div className="w-9 h-9 rounded-xl bg-subtle overflow-hidden shrink-0 border border-line flex items-center justify-center">
                   {r.userPhoto ? (
                     <img src={r.userPhoto} alt="" className="w-full h-full object-cover" referrerPolicy="no-referrer" />
                   ) : (
-                    <User className="w-5 h-5 text-zinc-550" />
+                    <User className="w-5 h-5 text-ink-muted" />
                   )}
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center justify-between gap-2">
-                    <h4 className="text-sm font-bold text-white truncate">{r.userName || 'Anonymous Buyer'}</h4>
-                    <span className="text-[10px] text-zinc-550 shrink-0">
+                    <h4 className="text-sm font-bold text-ink truncate">{r.userName || 'Anonymous Buyer'}</h4>
+                    <span className="text-[10px] text-ink-muted shrink-0">
                       {r.createdAt ? new Date(r.createdAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) : 'Just now'}
                     </span>
                   </div>
                   <div className="mt-1 mb-2">
                     {renderStars(r.rating, "w-3 h-3")}
                   </div>
-                  <p className="text-zinc-350 text-sm leading-relaxed whitespace-pre-wrap break-words">{r.comment}</p>
+                  <p className="text-ink-secondary text-sm leading-relaxed whitespace-pre-wrap break-words">{r.comment}</p>
                 </div>
               </div>
             ))}
 
             {reviews.length === 0 && (
-              <div className="text-center py-12 bg-zinc-900/30 border border-dashed border-zinc-850 rounded-2xl p-6">
-                <p className="text-zinc-500 italic text-sm">No reviews yet for this shop.</p>
+              <div className="text-center py-12 bg-surface border border-dashed border-line rounded-2xl p-6">
+                <p className="text-ink-muted italic text-sm">No reviews yet for this shop.</p>
                 {!isOwner && user && (
                   <button
                     onClick={() => setIsAddingReview(true)}
-                    className="mt-4 bg-purple-650 hover:bg-purple-650 text-white font-bold text-xs py-2 px-4 rounded-xl cursor-pointer transition-all active:scale-95"
+                    className="mt-4 bg-accent hover:bg-accent-hover text-accent-fg font-bold text-xs py-2 px-4 rounded-xl cursor-pointer transition-[transform,background-color,border-color,color,opacity,box-shadow] active:scale-95"
                   >
                     Be the first to leave a review!
                   </button>
@@ -1299,21 +1299,21 @@ const SellerProfile: React.FC = () => {
               <div className="space-y-6">
                 {/* Analytics Summary banner blocks */}
                 <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-                  <div className="bg-zinc-950 border border-zinc-900 p-4.5 rounded-[22px] text-left">
-                    <span className="text-[9px] font-black uppercase text-zinc-550 tracking-wider">Gross Income</span>
-                    <p className="text-lg font-black text-purple-400 truncate mt-1">{formatCurrency(sellerRevenue)}</p>
+                  <div className="bg-canvas border border-line-subtle p-4.5 rounded-2xl text-left">
+                    <span className="text-[9px] font-black uppercase text-ink-muted tracking-wider">Gross Income</span>
+                    <p className="text-lg font-black text-accent-text truncate mt-1">{formatCurrency(sellerRevenue)}</p>
                   </div>
-                  <div className="bg-zinc-950 border border-zinc-900 p-4.5 rounded-[22px] text-left">
-                    <span className="text-[9px] font-black uppercase text-zinc-550 tracking-wider">Pending Orders</span>
-                    <p className="text-lg font-black text-white mt-1">{sellerPendingCount}</p>
+                  <div className="bg-canvas border border-line-subtle p-4.5 rounded-2xl text-left">
+                    <span className="text-[9px] font-black uppercase text-ink-muted tracking-wider">Pending Orders</span>
+                    <p className="text-lg font-black text-ink mt-1">{sellerPendingCount}</p>
                   </div>
-                  <div className="bg-zinc-950 border border-zinc-900 p-4.5 rounded-[22px] text-left">
-                    <span className="text-[9px] font-black uppercase text-zinc-550 tracking-wider">Dispatched count</span>
-                    <p className="text-lg font-black text-white mt-1">{sellerDeliveredCount}</p>
+                  <div className="bg-canvas border border-line-subtle p-4.5 rounded-2xl text-left">
+                    <span className="text-[9px] font-black uppercase text-ink-muted tracking-wider">Dispatched count</span>
+                    <p className="text-lg font-black text-ink mt-1">{sellerDeliveredCount}</p>
                   </div>
-                  <div className="bg-zinc-950 border border-zinc-900 p-4.5 rounded-[22px] text-left">
-                    <span className="text-[9px] font-black uppercase text-zinc-550 tracking-wider">Returns rate</span>
-                    <p className="text-lg font-black text-amber-500 mt-1">{sellerReturnRate}%</p>
+                  <div className="bg-canvas border border-line-subtle p-4.5 rounded-2xl text-left">
+                    <span className="text-[9px] font-black uppercase text-ink-muted tracking-wider">Returns rate</span>
+                    <p className="text-lg font-black text-warning mt-1">{sellerReturnRate}%</p>
                   </div>
                 </div>
 
@@ -1321,16 +1321,16 @@ const SellerProfile: React.FC = () => {
 
                 {/* Incoming Sales List title */}
                 <div className="pt-2 text-left">
-                  <h3 className="text-sm font-black text-white uppercase tracking-wider">Incoming Sales Orders ({soldOrders.length})</h3>
-                  <p className="text-[10px] text-zinc-500">Pick, pack, and ship pending purchases from shopconn buyers</p>
+                  <h3 className="text-sm font-black text-ink uppercase tracking-wider">Incoming Sales Orders ({soldOrders.length})</h3>
+                  <p className="text-[10px] text-ink-muted">Pick, pack, and ship pending purchases from shopconn buyers</p>
                 </div>
 
                 {/* Sales List */}
                 {soldOrders.length === 0 ? (
-                  <div className="bg-zinc-950 border border-zinc-900 rounded-[2rem] p-10 text-center flex flex-col items-center justify-center">
-                    <TrendingUp className="w-10 h-10 text-zinc-800 mb-4" />
-                    <h3 className="text-sm font-bold text-white mb-1">No Sales Received</h3>
-                    <p className="text-xs text-zinc-550 max-w-[220px] leading-relaxed">No customers have purchased your listings yet. Try listing creative hand-made goods to trigger views!</p>
+                  <div className="bg-canvas border border-line-subtle rounded-3xl p-10 text-center flex flex-col items-center justify-center">
+                    <TrendingUp className="w-10 h-10 text-ink-muted mb-4" />
+                    <h3 className="text-sm font-bold text-ink mb-1">No Sales Received</h3>
+                    <p className="text-xs text-ink-muted max-w-[220px] leading-relaxed">No customers have purchased your listings yet. Try listing creative hand-made goods to trigger views!</p>
                   </div>
                 ) : (
                   soldOrders.map((order) => {
@@ -1341,22 +1341,22 @@ const SellerProfile: React.FC = () => {
                     return (
                       <div
                         key={order.id}
-                        className="bg-zinc-950 border border-zinc-900 rounded-[2rem] p-5 text-left space-y-4"
+                        className="bg-canvas border border-line-subtle rounded-3xl p-5 text-left space-y-4"
                       >
-                        <div className="flex items-center justify-between border-b border-zinc-900/60 pb-3 text-xs">
+                        <div className="flex items-center justify-between border-b border-line-subtle pb-3 text-xs">
                           <div>
-                            <span className="text-[9px] font-black bg-purple-950 text-purple-400 px-2.5 py-0.5 rounded-full border border-purple-900/30">
+                            <span className="text-[9px] font-black bg-accent-soft text-accent-text px-2.5 py-0.5 rounded-full border border-accent-border">
                               AWB: {order.trackingId || 'PENDING'}
                             </span>
-                            <span className="text-[10px] text-zinc-550 font-bold block mt-1 uppercase font-mono">{order.id.slice(0, 14)}</span>
+                            <span className="text-[10px] text-ink-muted font-bold block mt-1 uppercase font-mono">{order.id.slice(0, 14)}</span>
                           </div>
 
                           {/* Status tag */}
                           <span className={cn(
                             "text-[9px] font-black uppercase tracking-wider px-2.5 py-0.5 border rounded-lg",
-                            order.status === 'delivered' && "bg-emerald-950/20 text-emerald-400 border-emerald-950",
-                            ['pending', 'accepted', 'packed', 'ready_for_pickup', 'pickup_assigned', 'picked_up', 'out_for_delivery'].includes(order.status) && "bg-purple-950/20 text-purple-400 border-purple-950/50",
-                            order.status === 'cancelled' && "bg-red-955/20 text-red-450 border-red-950"
+                            order.status === 'delivered' && "bg-success-soft text-success-text border-success-border",
+                            ['pending', 'accepted', 'packed', 'ready_for_pickup', 'pickup_assigned', 'picked_up', 'out_for_delivery'].includes(order.status) && "bg-accent-soft text-accent-text border-accent-border",
+                            order.status === 'cancelled' && "bg-danger-soft text-danger-text border-danger-border"
                           )}>
                             {order.status === 'ready_for_pickup' ? 'ready for pickup' : order.status.replace('_', ' ')}
                           </span>
@@ -1364,24 +1364,24 @@ const SellerProfile: React.FC = () => {
 
                         {/* Info Block */}
                         <div className="flex gap-4">
-                          <div className="w-14 h-14 bg-zinc-900 rounded-xl overflow-hidden border border-zinc-855 flex-shrink-0">
+                          <div className="w-14 h-14 bg-surface rounded-xl overflow-hidden border border-line-subtle flex-shrink-0">
                             {item.imageUrl ? (
                               <img src={item.imageUrl} alt="" className="w-full h-full object-cover" />
                             ) : (
                               <div className="w-full h-full flex items-center justify-center">
-                                <ShoppingBag className="w-5 h-5 text-zinc-700" />
+                                <ShoppingBag className="w-5 h-5 text-ink-muted" />
                               </div>
                             )}
                           </div>
 
                           <div className="flex-1 min-w-0">
-                            <h4 className="text-xs font-black text-white hover:text-purple-400 transition-colors truncate">{item.title}</h4>
-                            <p className="text-[10px] text-zinc-400 mt-0.5 font-bold uppercase truncate">
-                              Buyer: <span className="text-white">{order.deliveryAddress?.fullName}</span>
+                            <h4 className="text-xs font-black text-ink hover:text-accent-text transition-colors truncate">{item.title}</h4>
+                            <p className="text-[10px] text-ink-secondary mt-0.5 font-bold uppercase truncate">
+                              Buyer: <span className="text-ink">{order.deliveryAddress?.fullName}</span>
                             </p>
                             <div className="flex items-baseline gap-2 mt-2">
-                              <span className="text-xs font-black text-purple-450">{formatCurrency(order.totalAmount)}</span>
-                              <span className="text-[9px] text-zinc-650 font-bold uppercase">Incl taxes</span>
+                              <span className="text-xs font-black text-accent-text">{formatCurrency(order.totalAmount)}</span>
+                              <span className="text-[9px] text-ink-muted font-bold uppercase">Incl taxes</span>
                             </div>
                           </div>
                         </div>
@@ -1390,10 +1390,10 @@ const SellerProfile: React.FC = () => {
                           <button
                             type="button"
                             onClick={() => setSelectedOrderId(showDetails ? null : order.id)}
-                            className="w-full py-2.5 bg-zinc-900 border border-zinc-800 rounded-xl text-center text-xs font-bold text-zinc-450 hover:text-white transition-all flex items-center justify-center gap-1.5 cursor-pointer active:scale-95"
+                            className="w-full py-2.5 bg-surface border border-line rounded-xl text-center text-xs font-bold text-ink-secondary hover:text-ink transition-[transform,background-color,border-color,color,opacity,box-shadow] flex items-center justify-center gap-1.5 cursor-pointer active:scale-95"
                           >
                             <span>{showDetails ? 'Hide Customer & Note Details' : 'View Customer & Manage Action'}</span>
-                            <ChevronRight className={cn("w-3.5 h-3.5 transform transition-transform text-zinc-500", showDetails && "rotate-90")} />
+                            <ChevronRight className={cn("w-3.5 h-3.5 transform transition-transform text-ink-muted", showDetails && "rotate-90")} />
                           </button>
                         </div>
 
@@ -1404,73 +1404,73 @@ const SellerProfile: React.FC = () => {
                               initial={{ height: 0, opacity: 0 }}
                               animate={{ height: 'auto', opacity: 1 }}
                               exit={{ height: 0, opacity: 0 }}
-                              className="border-t border-zinc-900/50 pt-4 mt-2 space-y-4 text-left overflow-hidden"
+                              className="border-t border-line-subtle pt-4 mt-2 space-y-4 text-left overflow-hidden"
                             >
                               {/* Packing specific instructions */}
-                              <div className="p-3.5 bg-zinc-900/10 border border-zinc-900 rounded-2xl text-[11px] text-zinc-400 space-y-2">
-                                <h5 className="font-extrabold uppercase tracking-widest text-[9px] text-zinc-500">Buyer Delivery details</h5>
-                                <p className="font-bold text-white text-xs">{order.deliveryAddress?.fullName}</p>
+                              <div className="p-3.5 bg-canvas border border-line-subtle rounded-2xl text-[11px] text-ink-secondary space-y-2">
+                                <h5 className="font-extrabold uppercase tracking-widest text-[9px] text-ink-muted">Buyer Delivery details</h5>
+                                <p className="font-bold text-ink text-xs">{order.deliveryAddress?.fullName}</p>
                                 <p>{order.deliveryAddress?.street}</p>
-                                <p className="text-[10px] text-zinc-550 uppercase font-bold">{order.deliveryAddress?.city} • {order.deliveryAddress?.zipCode}</p>
-                                <p className="font-mono text-[10px] mt-1 pt-1.5 border-t border-zinc-900/50">Phone: {order.deliveryAddress?.phone}</p>
+                                <p className="text-[10px] text-ink-muted uppercase font-bold">{order.deliveryAddress?.city} • {order.deliveryAddress?.zipCode}</p>
+                                <p className="font-mono text-[10px] mt-1 pt-1.5 border-t border-line-subtle">Phone: {order.deliveryAddress?.phone}</p>
                               </div>
 
                               {/* Packing Specifications Checklist */}
-                              <div className="p-3.5 bg-zinc-900/10 border border-zinc-900 rounded-2xl text-[11px] text-zinc-400 space-y-2">
-                                <h5 className="font-extrabold uppercase tracking-widest text-[9px] text-zinc-500">Pick variations checklist</h5>
-                                <ul className="space-y-1.5 mt-1 font-semibold text-zinc-300">
+                              <div className="p-3.5 bg-canvas border border-line-subtle rounded-2xl text-[11px] text-ink-secondary space-y-2">
+                                <h5 className="font-extrabold uppercase tracking-widest text-[9px] text-ink-muted">Pick variations checklist</h5>
+                                <ul className="space-y-1.5 mt-1 font-semibold text-ink-secondary">
                                   <li className="flex items-center gap-2">
-                                    <Check className="w-3.5 h-3.5 text-purple-450" />
+                                    <Check className="w-3.5 h-3.5 text-accent-text" />
                                     <span>{item.title} x {item.quantity || 1} units</span>
                                   </li>
                                   {item.size && (
                                     <li className="flex items-center gap-2">
-                                      <Check className="w-3.5 h-3.5 text-purple-450" />
-                                      <span>Selected Size Variation: <span className="text-white font-extrabold">{item.size}</span></span>
+                                      <Check className="w-3.5 h-3.5 text-accent-text" />
+                                      <span>Selected Size Variation: <span className="text-ink font-extrabold">{item.size}</span></span>
                                     </li>
                                   )}
                                   {item.color && (
                                     <li className="flex items-center gap-2">
-                                      <Check className="w-3.5 h-3.5 text-purple-450" />
-                                      <span>Selected Color Variation: <span className="text-white font-extrabold">{item.color}</span></span>
+                                      <Check className="w-3.5 h-3.5 text-accent-text" />
+                                      <span>Selected Color Variation: <span className="text-ink font-extrabold">{item.color}</span></span>
                                     </li>
                                   )}
                                   {item.weight && (
                                     <li className="flex items-center gap-2">
-                                      <Check className="w-3.5 h-3.5 text-purple-450" />
-                                      <span>Selected Weight Variation: <span className="text-white font-extrabold">{item.weight}</span></span>
+                                      <Check className="w-3.5 h-3.5 text-accent-text" />
+                                      <span>Selected Weight Variation: <span className="text-ink font-extrabold">{item.weight}</span></span>
                                     </li>
                                   )}
                                 </ul>
                               </div>
 
                               {/* Seller private Firestore Note field */}
-                              <div className="space-y-2 border border-zinc-900 bg-zinc-950 p-3.5 rounded-2xl text-xs">
-                                <label className="text-[10px] font-bold text-zinc-500 uppercase tracking-widest pl-1 block">Seller Internals Notes (Firestore Sync)</label>
+                              <div className="space-y-2 border border-line-subtle bg-canvas p-3.5 rounded-2xl text-xs">
+                                <label className="text-[10px] font-bold text-ink-muted uppercase tracking-widest pl-1 block">Seller Internals Notes (Firestore Sync)</label>
                                 <div className="flex gap-2">
                                   <input
                                     type="text"
-                                    placeholder="Add custom notes..."
+                                    placeholder="Add custom notes…"
                                     value={sellerNotesInput[order.id] !== undefined ? sellerNotesInput[order.id] : (order.sellerNotes || '')}
                                     onChange={e => setSellerNotesInput({ ...sellerNotesInput, [order.id]: e.target.value })}
-                                    className="flex-1 bg-zinc-900 border border-zinc-850 rounded-xl px-3 py-2 text-xs text-white placeholder:text-zinc-700 font-medium focus:outline-none focus:border-purple-500"
+                                    className="flex-1 bg-surface border border-line rounded-xl px-3 py-2 text-xs text-ink placeholder:text-ink-muted font-medium focus:outline-none focus:border-accent"
                                   />
                                   <button
                                     type="button"
                                     onClick={() => handleSaveSellerNote(order.id)}
-                                    className="px-3 bg-purple-600 hover:bg-purple-700 text-white rounded-xl text-[10px] font-black uppercase tracking-wider cursor-pointer active:scale-95"
+                                    className="px-3 bg-accent hover:bg-accent-hover text-accent-fg rounded-xl text-[10px] font-black uppercase tracking-wider cursor-pointer active:scale-95"
                                   >
                                     Save
                                   </button>
                                 </div>
                                 {order.sellerNotes && (
-                                  <p className="text-[10px] text-zinc-500 italic pl-1">Saved Note: "{order.sellerNotes}"</p>
+                                  <p className="text-[10px] text-ink-muted italic pl-1">Saved Note: "{order.sellerNotes}"</p>
                                 )}
                               </div>
 
                               {/* ACTION BUTTON STATUS TRANSITIONS */}
-                              <div className="pt-2 border-t border-zinc-900/50 space-y-2">
-                                <h5 className="font-extrabold uppercase tracking-widest text-[9px] text-zinc-500 pl-1">Update Status Trigger</h5>
+                              <div className="pt-2 border-t border-line-subtle space-y-2">
+                                <h5 className="font-extrabold uppercase tracking-widest text-[9px] text-ink-muted pl-1">Update Status Trigger</h5>
                                 
                                 <div className="flex flex-wrap gap-2">
                                   {/* Workflow Actions */}
@@ -1479,14 +1479,14 @@ const SellerProfile: React.FC = () => {
                                       <button
                                         type="button"
                                         onClick={() => handleSellerUpdateStatus(order, 'accepted')}
-                                        className="px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white font-black text-[10px] uppercase tracking-wider rounded-xl transition-all cursor-pointer active:scale-95"
+                                        className="px-4 py-2 bg-accent hover:bg-accent-hover text-accent-fg font-black text-[10px] uppercase tracking-wider rounded-xl transition-[transform,background-color,border-color,color,opacity,box-shadow] cursor-pointer active:scale-95"
                                       >
                                         Accept Order
                                       </button>
                                       <button
                                         type="button"
                                         onClick={() => handleSellerUpdateStatus(order, 'cancelled')}
-                                        className="px-4 py-2 bg-zinc-905 hover:bg-red-955/20 text-red-400 font-extrabold text-[10px] border border-red-955/30 uppercase tracking-wider rounded-xl transition-all cursor-pointer active:scale-95"
+                                        className="px-4 py-2 bg-canvas hover:bg-danger-soft text-danger-text font-extrabold text-[10px] border border-danger-border uppercase tracking-wider rounded-xl transition-[transform,background-color,border-color,color,opacity,box-shadow] cursor-pointer active:scale-95"
                                       >
                                         Reject Order
                                       </button>
@@ -1497,20 +1497,20 @@ const SellerProfile: React.FC = () => {
                                     <button
                                       type="button"
                                       onClick={() => handleSellerUpdateStatus(order, 'packed')}
-                                      className="px-4 py-2 bg-purple-900 text-white font-black text-[10px] uppercase tracking-wider rounded-xl transition-all cursor-pointer active:scale-95"
+                                      className="px-4 py-2 bg-accent text-accent-fg font-black text-[10px] uppercase tracking-wider rounded-xl transition-[transform,background-color,border-color,color,opacity,box-shadow] cursor-pointer active:scale-95"
                                     >
                                       Mark Packed
                                     </button>
                                   )}
 
                                   {order.status === 'packed' && (
-                                    <div className="p-3 bg-zinc-900/20 border border-zinc-900 rounded-xl text-[11px] text-zinc-500 font-semibold w-full">
+                                    <div className="p-3 bg-canvas border border-line-subtle rounded-xl text-[11px] text-ink-muted font-semibold w-full">
                                        <div className="space-y-2 w-full">
-                                         <p className="text-zinc-400 mb-1">📦 Order is packed!</p>
+                                         <p className="text-ink-secondary mb-1">📦 Order is packed!</p>
                                          <button
                                            type="button"
                                            onClick={() => handleSellerUpdateStatus(order, 'ready_for_pickup')}
-                                           className="px-4 py-1.5 bg-purple-600 hover:bg-purple-700 text-white font-black text-[10px] uppercase tracking-wider rounded-xl transition-all cursor-pointer inline-block active:scale-95"
+                                           className="px-4 py-1.5 bg-accent hover:bg-accent-hover text-accent-fg font-black text-[10px] uppercase tracking-wider rounded-xl transition-[transform,background-color,border-color,color,opacity,box-shadow] cursor-pointer inline-block active:scale-95"
                                          >
                                            Mark Ready for Pickup
                                          </button>
@@ -1519,7 +1519,7 @@ const SellerProfile: React.FC = () => {
                                    )}
 
                                    {order.status === 'ready_for_pickup' && (
-                                     <div className="p-3 bg-zinc-900/20 border border-zinc-900 rounded-xl text-[11px] text-zinc-400 font-semibold w-full font-sans">
+                                     <div className="p-3 bg-canvas border border-line-subtle rounded-xl text-[11px] text-ink-secondary font-semibold w-full font-sans">
                                        ⌛ Order packed & marked Ready for Pickup! Waiting for Carrier Partner allocation.
                                     </div>
                                   )}
@@ -1528,7 +1528,7 @@ const SellerProfile: React.FC = () => {
                                     <button
                                       type="button"
                                       onClick={() => handleSellerUpdateStatus(order, 'picked_up')}
-                                      className="px-4 py-2 bg-purple-650 text-white font-bold text-[10px] uppercase tracking-wider rounded-xl transition-colors cursor-pointer active:scale-95"
+                                      className="px-4 py-2 bg-accent text-accent-fg font-bold text-[10px] uppercase tracking-wider rounded-xl transition-colors cursor-pointer active:scale-95"
                                     >
                                       Ready / Handover to Courier (Picked Up)
                                     </button>
@@ -1538,7 +1538,7 @@ const SellerProfile: React.FC = () => {
                                     <button
                                       type="button"
                                       onClick={() => handleSellerUpdateStatus(order, 'out_for_delivery')}
-                                      className="px-4 py-2 bg-purple-650 text-white font-bold text-[10px] uppercase tracking-wider rounded-xl transition-colors cursor-pointer active:scale-95"
+                                      className="px-4 py-2 bg-accent text-accent-fg font-bold text-[10px] uppercase tracking-wider rounded-xl transition-colors cursor-pointer active:scale-95"
                                     >
                                       Dispatch Carrier (Out for delivery)
                                     </button>
@@ -1548,7 +1548,7 @@ const SellerProfile: React.FC = () => {
                                     <button
                                       type="button"
                                       onClick={() => handleSellerUpdateStatus(order, 'delivered')}
-                                      className="px-4 py-2 bg-emerald-600 text-white font-black text-[10px] uppercase tracking-wider rounded-xl transition-colors flex items-center gap-1.5 cursor-pointer active:scale-95"
+                                      className="px-4 py-2 bg-success text-accent-fg font-black text-[10px] uppercase tracking-wider rounded-xl transition-colors flex items-center gap-1.5 cursor-pointer active:scale-95"
                                     >
                                       <Check className="w-4 h-4" />
                                       <span>Mark Delivered</span>
@@ -1556,14 +1556,14 @@ const SellerProfile: React.FC = () => {
                                   )}
 
                                   {order.status === 'delivered' && (
-                                    <div className="p-2.5 bg-emerald-950/10 border border-emerald-900/25 rounded-xl text-[10px] text-emerald-400 font-black tracking-wide uppercase flex items-center gap-1">
+                                    <div className="p-2.5 bg-success-soft border border-success-border rounded-xl text-[10px] text-success-text font-black tracking-wide uppercase flex items-center gap-1">
                                       <CheckCircle2 className="w-4 h-4" />
                                       <span>Completed Order & Funds Released</span>
                                     </div>
                                   )}
 
                                   {order.status === 'disputed' && (
-                                    <div className="p-2.5 bg-amber-950/10 border border-amber-900/20 rounded-xl text-[10px] text-amber-500 font-extrabold uppercase flex items-center gap-1">
+                                    <div className="p-2.5 bg-warning-soft border border-warning-border rounded-xl text-[10px] text-warning font-extrabold uppercase flex items-center gap-1">
                                       <AlertCircle className="w-4 h-4" />
                                       <span>Disputed Claim logged — Wait Admin resolution</span>
                                     </div>
@@ -1586,23 +1586,22 @@ const SellerProfile: React.FC = () => {
       {/* Add Review Dialog Modal */}
       <AnimatePresence>
         {isAddingReview && (
-          <div className="fixed inset-0 z-[120] flex items-center justify-center p-4 bg-zinc-950/85 backdrop-blur-sm overflow-y-auto">
+          <div className="fixed inset-0 z-[120] flex items-center justify-center p-4 bg-backdrop backdrop-blur-sm overflow-y-auto">
             <motion.div
               initial={{ opacity: 0, scale: 0.95, y: 10 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 10 }}
-              className="w-full max-w-md rounded-[28px] border border-zinc-800 p-6 shadow-2xl relative"
-              style={{ backgroundColor: "rgba(24, 24, 27, 0.98)" }}
+              className="w-full max-w-md rounded-3xl bg-elevated border border-line p-6 shadow-modal relative"
             >
-              <div className="flex items-center justify-between mb-5 border-b border-zinc-800/80 pb-4">
+              <div className="flex items-center justify-between mb-5 border-b border-line-subtle pb-4">
                 <div className="flex items-center gap-2">
-                  <Star className="w-5 h-5 text-purple-400 fill-purple-400" />
-                  <h3 className="text-lg font-bold text-white">Write a Review</h3>
+                  <Star className="w-5 h-5 text-accent-text fill-accent" />
+                  <h3 className="text-lg font-bold text-ink">Write a Review</h3>
                 </div>
                 <button
                   type="button"
                   onClick={() => setIsAddingReview(false)}
-                  className="p-1.5 hover:bg-zinc-800 rounded-lg text-zinc-400 hover:text-white transition-colors cursor-pointer"
+                  className="p-1.5 hover:bg-subtle rounded-lg text-ink-secondary hover:text-ink transition-colors cursor-pointer"
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -1610,7 +1609,7 @@ const SellerProfile: React.FC = () => {
 
               <form onSubmit={handleAddReview} className="space-y-5">
                 <div>
-                  <label className="text-[10px] font-black text-zinc-400 uppercase tracking-widest mb-2 block">
+                  <label className="text-[10px] font-black text-ink-secondary uppercase tracking-widest mb-2 block">
                     Your Rating
                   </label>
                   <div className="flex items-center gap-2">
@@ -1625,49 +1624,49 @@ const SellerProfile: React.FC = () => {
                           className={cn(
                             "w-8 h-8 transition-colors",
                             starValue <= newReviewRating 
-                              ? "text-amber-500 fill-amber-500" 
-                              : "text-zinc-700 fill-none"
+                              ? "text-warning fill-warning" 
+                              : "text-ink-muted fill-none"
                           )}
                         />
                       </button>
                     ))}
-                    <span className="text-sm font-bold text-amber-500 ml-2">
+                    <span className="text-sm font-bold text-warning ml-2">
                       {newReviewRating}.0 / 5.0
                     </span>
                   </div>
                 </div>
 
                 <div>
-                  <label className="text-[10px] font-black text-zinc-400 uppercase tracking-widest mb-1.5 block">
+                  <label className="text-[10px] font-black text-ink-secondary uppercase tracking-widest mb-1.5 block">
                     Review Comment
                   </label>
                   <textarea
                     required
-                    placeholder="Tell other buyers about your experience with this home seller..."
+                    placeholder="Tell other buyers about your experience with this home seller…"
                     value={newReviewComment}
                     onChange={(e) => setNewReviewComment(e.target.value)}
-                    className="w-full bg-zinc-950 border border-zinc-850 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-purple-500 transition-colors min-h-[110px] resize-none"
+                    className="w-full bg-canvas border border-line rounded-xl px-3.5 py-2.5 text-sm text-ink focus:outline-none focus:border-accent transition-colors min-h-[110px] resize-none"
                   />
                 </div>
 
-                <div className="flex gap-3 pt-4 border-t border-zinc-800/80">
+                <div className="flex gap-3 pt-4 border-t border-line-subtle">
                   <button
                     type="button"
                     onClick={() => setIsAddingReview(false)}
                     disabled={submittingReview}
-                    className="flex-1 py-3 bg-zinc-800 hover:bg-zinc-705 text-zinc-350 rounded-xl font-bold text-xs uppercase tracking-wider transition-all cursor-pointer active:scale-95 disabled:opacity-50"
+                    className="flex-1 py-3 bg-subtle hover:bg-muted text-ink-secondary rounded-xl font-bold text-xs uppercase tracking-wider transition-[transform,background-color,border-color,color,opacity,box-shadow] cursor-pointer active:scale-95 disabled:opacity-50"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
                     disabled={submittingReview || !newReviewComment.trim()}
-                    className="flex-1 py-3 bg-purple-600 hover:bg-purple-700 text-white rounded-xl font-bold text-xs uppercase tracking-wider transition-all cursor-pointer active:scale-95 flex items-center justify-center gap-2 shadow-lg shadow-purple-950/20 disabled:opacity-50"
+                    className="flex-1 py-3 bg-accent hover:bg-accent-hover text-accent-fg rounded-xl font-bold text-xs uppercase tracking-wider transition-[transform,background-color,border-color,color,opacity,box-shadow] cursor-pointer active:scale-95 flex items-center justify-center gap-2 shadow-lg shadow-accent disabled:opacity-50"
                   >
                     {submittingReview ? (
                       <>
                         <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                        <span>Submitting...</span>
+                        <span>Submitting…</span>
                       </>
                     ) : (
                       <>
@@ -1686,23 +1685,22 @@ const SellerProfile: React.FC = () => {
       {/* Edit Shop Modal */}
       <AnimatePresence>
         {isEditingShop && (
-          <div className="fixed inset-0 z-[110] flex items-center justify-center p-4 bg-zinc-950/85 backdrop-blur-sm overflow-y-auto">
+          <div className="fixed inset-0 z-[110] flex items-center justify-center p-4 bg-backdrop backdrop-blur-sm overflow-y-auto">
             <motion.div
               initial={{ opacity: 0, scale: 0.95, y: 10 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 10 }}
-              className="w-full max-w-lg rounded-[28px] border border-zinc-800 p-6 shadow-2xl relative my-8"
-              style={{ backgroundColor: "rgba(24, 24, 27, 0.98)" }}
+              className="w-full max-w-lg rounded-3xl bg-elevated border border-line p-6 shadow-modal relative my-8"
             >
-              <div className="flex items-center justify-between mb-6 border-b border-zinc-800/80 pb-4">
+              <div className="flex items-center justify-between mb-6 border-b border-line-subtle pb-4">
                 <div className="flex items-center gap-2">
-                  <Store className="w-5 h-5 text-purple-400" />
-                  <h3 className="text-lg font-bold text-white">Edit Shop Page</h3>
+                  <Store className="w-5 h-5 text-accent-text" />
+                  <h3 className="text-lg font-bold text-ink">Edit Shop Page</h3>
                 </div>
                 <button
                   type="button"
                   onClick={() => setIsEditingShop(false)}
-                  className="p-1.5 hover:bg-zinc-800 rounded-lg text-zinc-400 hover:text-white transition-colors cursor-pointer"
+                  className="p-1.5 hover:bg-subtle rounded-lg text-ink-secondary hover:text-ink transition-colors cursor-pointer"
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -1711,18 +1709,18 @@ const SellerProfile: React.FC = () => {
               <form onSubmit={handleSaveShopEdit} className="space-y-5">
                 {/* Banner Edit Region */}
                 <div>
-                  <label className="text-[10px] font-black text-zinc-400 uppercase tracking-widest mb-2 block">
+                  <label className="text-[10px] font-black text-ink-secondary uppercase tracking-widest mb-2 block">
                     Shop Banner
                   </label>
-                  <div className="h-32 w-full bg-zinc-950 rounded-xl overflow-hidden relative border border-zinc-800 flex items-center justify-center group/editBanner">
+                  <div className="h-32 w-full bg-canvas rounded-xl overflow-hidden relative border border-line flex items-center justify-center group/editBanner">
                     {editShopBanner ? (
                       <>
                         <img src={editShopBanner} alt="Banner Preview" className="w-[100%] h-[100%] object-cover" />
-                        <div className="absolute inset-0 bg-black/50 opacity-0 group-hover/editBanner:opacity-100 transition-opacity flex items-center justify-center animate-fade-in">
+                        <div className="absolute inset-0 bg-scrim opacity-0 group-hover/editBanner:opacity-100 transition-opacity flex items-center justify-center animate-fade-in">
                           <button
                             type="button"
                             onClick={() => editBannerInputRef.current?.click()}
-                            className="p-2.5 bg-purple-600 hover:bg-purple-700 transition-all rounded-xl text-white cursor-pointer active:scale-95"
+                            className="p-2.5 bg-accent hover:bg-accent-hover transition-[transform,background-color,border-color,color,opacity,box-shadow] rounded-xl text-accent-fg cursor-pointer active:scale-95"
                           >
                             <Camera className="w-4 h-4" />
                           </button>
@@ -1730,19 +1728,19 @@ const SellerProfile: React.FC = () => {
                       </>
                     ) : (
                       <div className="text-center p-3">
-                        <ImageIcon className="w-8 h-8 text-zinc-800 mx-auto mb-1" />
+                        <ImageIcon className="w-8 h-8 text-ink-muted mx-auto mb-1" />
                         <button
                           type="button"
                           onClick={() => editBannerInputRef.current?.click()}
-                          className="text-xs font-bold text-purple-400 hover:text-purple-300"
+                          className="text-xs font-bold text-accent-text hover:text-accent-text"
                         >
                           Upload Banner
                         </button>
                       </div>
                     )}
                     {uploadingEditBanner && (
-                      <div className="absolute inset-0 bg-black/70 flex items-center justify-center">
-                        <Loader2 className="w-6 h-6 animate-spin text-purple-500" />
+                      <div className="absolute inset-0 bg-scrim flex items-center justify-center">
+                        <Loader2 className="w-6 h-6 animate-spin text-accent-text" />
                       </div>
                     )}
                     <input
@@ -1758,22 +1756,22 @@ const SellerProfile: React.FC = () => {
                 {/* Profile Photo & Shop Name Row */}
                 <div className="flex gap-4 items-center">
                   <div className="relative group/editPhoto shrink-0">
-                    <div className="w-20 h-20 rounded-[24px] overflow-hidden bg-zinc-950 border border-zinc-850 flex items-center justify-center relative">
+                    <div className="w-20 h-20 rounded-[24px] overflow-hidden bg-canvas border border-line flex items-center justify-center relative">
                       {editShopPhoto ? (
                         <img src={editShopPhoto} alt="Shop Profile" className="w-[100%] h-[100%] object-cover" />
                       ) : (
-                        <User className="w-7 h-7 text-zinc-700" />
+                        <User className="w-7 h-7 text-ink-muted" />
                       )}
                       {uploadingEditPhoto && (
-                        <div className="absolute inset-0 bg-black/70 flex items-center justify-center">
-                          <Loader2 className="w-4 h-4 animate-spin text-purple-500" />
+                        <div className="absolute inset-0 bg-scrim flex items-center justify-center">
+                          <Loader2 className="w-4 h-4 animate-spin text-accent-text" />
                         </div>
                       )}
                     </div>
                     <button
                       type="button"
                       onClick={() => editPhotoInputRef.current?.click()}
-                      className="absolute bottom-[-4px] right-[-4px] p-1.5 bg-purple-600 hover:bg-purple-700 rounded-lg text-white shadow-md active:scale-90 transition-all cursor-pointer"
+                      className="absolute bottom-[-4px] right-[-4px] p-1.5 bg-accent hover:bg-accent-hover rounded-lg text-accent-fg shadow-md active:scale-90 transition-[transform,background-color,border-color,color,opacity,box-shadow] cursor-pointer"
                     >
                       <Camera className="w-3.5 h-3.5" />
                     </button>
@@ -1788,26 +1786,26 @@ const SellerProfile: React.FC = () => {
 
                   <div className="flex-1 space-y-4">
                     <div>
-                      <label className="text-[10px] font-black text-zinc-400 uppercase tracking-widest mb-1.5 block">
+                      <label className="text-[10px] font-black text-ink-secondary uppercase tracking-widest mb-1.5 block">
                         Shop Name
                       </label>
                       <input
                         type="text"
                         required
-                        placeholder="My beautiful shop name..."
+                        placeholder="My beautiful shop name…"
                         value={editShopName}
                         onChange={(e) => setEditShopName(e.target.value)}
-                        className="w-full bg-zinc-950 border border-zinc-850 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-purple-500 transition-colors"
+                        className="w-full bg-canvas border border-line rounded-xl px-3.5 py-2.5 text-sm text-ink focus:outline-none focus:border-accent transition-colors"
                       />
                     </div>
 
                     <div>
-                      <label className="text-[10px] font-black text-zinc-400 uppercase tracking-widest mb-1.5 block flex items-center justify-between">
+                      <label className="text-[10px] font-black text-ink-secondary uppercase tracking-widest mb-1.5 block flex items-center justify-between">
                         <span>Shop Username</span>
-                        <span className="text-[9px] text-zinc-500 lowercase normal-case">Letters, numbers, '.', '_' only</span>
+                        <span className="text-[9px] text-ink-muted lowercase normal-case">Letters, numbers, '.', '_' only</span>
                       </label>
                       <div className="relative">
-                        <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-500 text-sm font-bold">@</span>
+                        <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-muted text-sm font-bold">@</span>
                         <input
                           type="text"
                           required
@@ -1819,11 +1817,11 @@ const SellerProfile: React.FC = () => {
                             setEditShopUsername(val);
                             setEditUsernameError('');
                           }}
-                          className="w-full bg-zinc-950 border border-zinc-850 rounded-xl pl-7 pr-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-purple-500 transition-colors"
+                          className="w-full bg-canvas border border-line rounded-xl pl-7 pr-3.5 py-2.5 text-sm text-ink focus:outline-none focus:border-accent transition-colors"
                         />
                       </div>
                       {editUsernameError && (
-                        <p className="text-red-400 text-xs mt-1.5 font-semibold flex items-center gap-1.5 animate-pulse">
+                        <p className="text-danger-text text-xs mt-1.5 font-semibold flex items-center gap-1.5">
                           <AlertCircle className="w-3.5 h-3.5" /> {editUsernameError}
                         </p>
                       )}
@@ -1833,36 +1831,36 @@ const SellerProfile: React.FC = () => {
 
                 {/* Bio text block */}
                 <div>
-                  <label className="text-[10px] font-black text-zinc-400 uppercase tracking-widest mb-1.5 block">
+                  <label className="text-[10px] font-black text-ink-secondary uppercase tracking-widest mb-1.5 block">
                     Shop Bio
                   </label>
                   <textarea
-                    placeholder="Tell buyers your story..."
+                    placeholder="Tell buyers your story…"
                     value={editShopBio}
                     onChange={(e) => setEditShopBio(e.target.value)}
-                    className="w-full bg-zinc-950 border border-zinc-850 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-purple-500 transition-colors min-h-[90px] resize-none"
+                    className="w-full bg-canvas border border-line rounded-xl px-3.5 py-2.5 text-sm text-ink focus:outline-none focus:border-accent transition-colors min-h-[90px] resize-none"
                   />
                 </div>
 
                 {/* Dialog Control buttons */}
-                <div className="flex gap-3 pt-4 border-t border-zinc-800/80">
+                <div className="flex gap-3 pt-4 border-t border-line-subtle">
                   <button
                     type="button"
                     onClick={() => setIsEditingShop(false)}
                     disabled={savingShopEdit}
-                    className="flex-1 py-3 bg-zinc-800 hover:bg-zinc-705 text-zinc-350 rounded-xl font-bold text-xs uppercase tracking-wider transition-all cursor-pointer active:scale-95 disabled:opacity-50"
+                    className="flex-1 py-3 bg-subtle hover:bg-muted text-ink-secondary rounded-xl font-bold text-xs uppercase tracking-wider transition-[transform,background-color,border-color,color,opacity,box-shadow] cursor-pointer active:scale-95 disabled:opacity-50"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
                     disabled={savingShopEdit || uploadingEditPhoto || uploadingEditBanner || !editShopName.trim()}
-                    className="flex-1 py-3 bg-purple-600 hover:bg-purple-700 text-white rounded-xl font-bold text-xs uppercase tracking-wider transition-all cursor-pointer active:scale-95 flex items-center justify-center gap-2 shadow-lg shadow-purple-950/20 disabled:opacity-50"
+                    className="flex-1 py-3 bg-accent hover:bg-accent-hover text-accent-fg rounded-xl font-bold text-xs uppercase tracking-wider transition-[transform,background-color,border-color,color,opacity,box-shadow] cursor-pointer active:scale-95 flex items-center justify-center gap-2 shadow-lg shadow-accent disabled:opacity-50"
                   >
                     {savingShopEdit ? (
                       <>
                         <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                        <span>Saving...</span>
+                        <span>Saving…</span>
                       </>
                     ) : (
                       <>
@@ -1881,20 +1879,19 @@ const SellerProfile: React.FC = () => {
       {/* Delete Confirmation Modal */}
       <AnimatePresence>
         {productToDelete && (
-          <div className="fixed inset-0 z-[110] flex items-center justify-center p-4 bg-zinc-950/85 backdrop-blur-sm">
+          <div className="fixed inset-0 z-[110] flex items-center justify-center p-4 bg-backdrop backdrop-blur-sm">
             <motion.div
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
-              className="w-full max-w-sm rounded-[24px] border border-zinc-800 p-6 shadow-2xl relative"
-              style={{ backgroundColor: "rgba(24, 24, 27, 0.98)" }}
+              className="w-full max-w-sm rounded-3xl bg-elevated border border-line p-6 shadow-modal relative"
             >
               <div className="text-center">
-                <div className="w-12 h-12 bg-red-950/30 text-red-500 rounded-full flex items-center justify-center mx-auto mb-4 border border-red-900/30">
+                <div className="w-12 h-12 bg-danger-soft text-danger-text rounded-full flex items-center justify-center mx-auto mb-4 border border-danger-border">
                   <Trash2 className="w-6 h-6" />
                 </div>
-                <h3 className="text-lg font-bold text-white mb-2">Delete Product?</h3>
-                <p className="text-xs text-zinc-400 leading-relaxed max-w-[240px] mx-auto mb-6">
+                <h3 className="text-lg font-bold text-ink mb-2">Delete Product?</h3>
+                <p className="text-xs text-ink-secondary leading-relaxed max-w-[240px] mx-auto mb-6">
                   Are you sure you want to delete this product listing? This action is permanent and cannot be undone.
                 </p>
               </div>
@@ -1904,7 +1901,7 @@ const SellerProfile: React.FC = () => {
                   id="cancel-delete-product-btn"
                   onClick={() => setProductToDelete(null)}
                   disabled={isDeleting}
-                  className="flex-1 py-3 bg-zinc-800 hover:bg-zinc-700 text-zinc-300 rounded-xl font-bold text-sm transition-all cursor-pointer disabled:opacity-50"
+                  className="flex-1 py-3 bg-subtle hover:bg-muted text-ink-secondary rounded-xl font-bold text-sm transition-[transform,background-color,border-color,color,opacity,box-shadow] cursor-pointer disabled:opacity-50"
                 >
                   Cancel
                 </button>
@@ -1912,12 +1909,12 @@ const SellerProfile: React.FC = () => {
                   id="confirm-delete-product-btn"
                   onClick={() => handleDeleteProduct(productToDelete)}
                   disabled={isDeleting}
-                  className="flex-1 py-3 bg-red-600 hover:bg-red-700 text-white rounded-xl font-bold text-sm transition-all cursor-pointer flex items-center justify-center gap-2 shadow-lg shadow-red-950/20 disabled:opacity-50"
+                  className="flex-1 py-3 bg-danger hover:bg-danger-hover text-accent-fg rounded-xl font-bold text-sm transition-[transform,background-color,border-color,color,opacity,box-shadow] cursor-pointer flex items-center justify-center gap-2 shadow-lg shadow-card disabled:opacity-50"
                 >
                   {isDeleting ? (
                     <>
                       <Loader2 className="w-4 h-4 animate-spin" />
-                      Deleting...
+                      Deleting…
                     </>
                   ) : (
                     'Delete'
@@ -1936,9 +1933,9 @@ const SellerProfile: React.FC = () => {
             initial={{ opacity: 0, y: -20, scale: 0.95 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, scale: 0.95 }}
-            className="fixed top-16 left-4 right-4 md:left-auto md:right-4 md:max-w-sm bg-purple-950 border border-purple-500/30 p-3.5 rounded-2xl shadow-xl z-50 flex items-center gap-3 text-xs text-purple-300 font-bold"
+            className="fixed top-16 left-4 right-4 md:left-auto md:right-4 md:max-w-sm bg-elevated border border-line p-3.5 rounded-2xl shadow-modal z-50 flex items-center gap-3 text-xs text-ink font-semibold"
           >
-            <CheckCircle2 className="w-4 h-4 text-purple-400 flex-shrink-0" />
+            <CheckCircle2 className="w-4 h-4 text-accent-text flex-shrink-0" />
             <span>{toastMessage}</span>
           </motion.div>
         )}

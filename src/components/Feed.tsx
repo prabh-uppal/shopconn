@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { AnimatePresence } from 'framer-motion';
 import {
-  Search,
   Store,
   Sparkles,
   ArrowUpDown,
@@ -14,8 +13,7 @@ import {
 import { cn } from '../lib/utils';
 import { useNavigate } from 'react-router-dom';
 import ProductCard, { Product } from './ProductCard';
-import { getProducts } from '../lib/store';
-import { getProfiles } from '../lib/store';
+import { getProducts, getProfiles } from '../lib/store';
 
 interface FeedProps {
   searchQuery?: string;
@@ -35,19 +33,14 @@ const FEED_CATEGORIES = [
 
 type SortOption = 'featured' | 'price-asc' | 'price-desc' | 'newest';
 
-const Feed: React.FC<FeedProps> = ({
-  searchQuery = '',
-  isSearchOpen = false,
-}) => {
+const Feed: React.FC<FeedProps> = ({ searchQuery = '' }) => {
   const navigate = useNavigate();
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [sortBy, setSortBy] = useState<SortOption>('featured');
   const [inStockOnly, setInStockOnly] = useState(false);
-  const [activeSearchTab, setActiveSearchTab] = useState<'Products' | 'Shops'>(
-    'Products'
-  );
+  const [activeSearchTab, setActiveSearchTab] = useState<'Products' | 'Shops'>('Products');
 
   useEffect(() => {
     setProducts(getProducts().filter((p) => !p.type || p.type === 'post'));
@@ -65,7 +58,7 @@ const Feed: React.FC<FeedProps> = ({
       (s) =>
         (s.displayName || '').toLowerCase().includes(q) ||
         (s.username || '').toLowerCase().includes(q) ||
-        (s.bio || '').toLowerCase().includes(q)
+        (s.bio || '').toLowerCase().includes(q),
     );
   }, [sellers, searchQuery]);
 
@@ -86,11 +79,7 @@ const Feed: React.FC<FeedProps> = ({
         product.category?.toLowerCase() !== selectedCategory.toLowerCase()
       )
         return false;
-      if (
-        inStockOnly &&
-        product.inventoryCount !== undefined &&
-        product.inventoryCount <= 0
-      )
+      if (inStockOnly && product.inventoryCount !== undefined && product.inventoryCount <= 0)
         return false;
       return true;
     });
@@ -99,9 +88,7 @@ const Feed: React.FC<FeedProps> = ({
     else if (sortBy === 'price-desc') result.sort((a, b) => b.price - a.price);
     else if (sortBy === 'newest')
       result.sort(
-        (a, b) =>
-          new Date(b.createdAt || 0).getTime() -
-          new Date(a.createdAt || 0).getTime()
+        (a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime(),
       );
 
     return result;
@@ -112,61 +99,65 @@ const Feed: React.FC<FeedProps> = ({
     setSortBy('featured');
     setInStockOnly(false);
   };
-  const hasActiveFilters =
-    selectedCategory !== 'All' || inStockOnly || sortBy !== 'featured';
+  const hasActiveFilters = selectedCategory !== 'All' || inStockOnly || sortBy !== 'featured';
 
   return (
-    <div className="w-full max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-3 sm:py-6 space-y-6">
+    <div className="w-full max-w-[1440px] mx-auto px-3.5 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-6">
       {!searchQuery && (
-        <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-purple-950/70 via-zinc-900 to-zinc-950 border border-purple-900/40 p-5 sm:p-8 shadow-2xl">
-          <div className="relative z-10 max-w-2xl space-y-3">
-            <div className="flex items-center gap-2 text-xs font-bold text-purple-400 uppercase tracking-widest">
-              <Sparkles className="w-4 h-4 text-purple-400" />
-              <span>Independent Creator Marketplace</span>
+        <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-hero-from via-surface to-hero-to border border-line-subtle p-6 sm:p-9 shadow-card">
+          <div className="relative z-10 max-w-2xl space-y-3.5">
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-accent-soft border border-accent-border/70 text-[11px] font-semibold text-accent-text tracking-wide">
+              <Sparkles className="w-3.5 h-3.5" />
+              <span>Independent creator marketplace</span>
             </div>
-            <h1 className="text-2xl sm:text-4xl font-extrabold text-white tracking-tight leading-tight">
-              Curated Finds & Artisan Lifestyle Drops
+            <h1 className="text-2xl sm:text-4xl font-extrabold text-ink tracking-[-0.03em] leading-[1.12] [text-wrap:balance]">
+              Curated finds &amp; everyday drops from local shops
             </h1>
-            <p className="text-xs sm:text-sm text-zinc-300 leading-relaxed max-w-xl">
-              Discover authentic handmade crafts, independent fashion labels,
-              and lifestyle essentials.
+            <p className="text-sm text-ink-secondary leading-relaxed max-w-xl">
+              Follow independent fashion labels, handmade makers, and lifestyle curators—shop
+              directly from the creators you love.
             </p>
-            <div className="pt-2 flex flex-wrap items-center gap-4 text-[11px] sm:text-xs text-zinc-300">
+            <div className="pt-2 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-medium text-ink-secondary">
               <div className="flex items-center gap-1.5">
-                <ShieldCheck className="w-4 h-4 text-emerald-400 flex-shrink-0" />
-                <span>100% Escrow Protected</span>
+                <ShieldCheck className="w-4 h-4 text-success-text flex-shrink-0" />
+                <span>Escrow protected</span>
               </div>
               <div className="flex items-center gap-1.5">
-                <Truck className="w-4 h-4 text-purple-400 flex-shrink-0" />
-                <span>Tracked Express Shipping</span>
+                <Truck className="w-4 h-4 text-accent-text flex-shrink-0" />
+                <span>Tracked shipping</span>
               </div>
               <div className="flex items-center gap-1.5">
-                <Gem className="w-4 h-4 text-amber-400 flex-shrink-0" />
-                <span>Verified Independent Sellers</span>
+                <Gem className="w-4 h-4 text-warning-text flex-shrink-0" />
+                <span>Verified shops</span>
               </div>
             </div>
           </div>
-          <div className="absolute right-0 top-0 -mt-10 -mr-10 w-96 h-96 bg-purple-600/10 rounded-full blur-3xl pointer-events-none" />
-        </div>
+          <div
+            aria-hidden="true"
+            className="absolute -right-12 -top-12 w-72 h-72 bg-accent/10 rounded-full blur-3xl pointer-events-none"
+          />
+          <div
+            aria-hidden="true"
+            className="absolute right-24 -bottom-16 w-56 h-56 bg-warning/10 rounded-full blur-3xl pointer-events-none"
+          />
+        </section>
       )}
 
       {searchQuery && (
-        <div className="bg-zinc-900/40 p-4 rounded-2xl border border-zinc-800/80 space-y-3">
-          <div className="flex items-center justify-between flex-wrap gap-2">
+        <div className="bg-surface p-4 rounded-2xl border border-line-subtle shadow-card space-y-3">
+          <div className="flex items-center justify-between flex-wrap gap-3">
             <div>
-              <p className="text-xs text-zinc-400">Search results for:</p>
-              <h2 className="text-lg font-bold text-white tracking-tight">
-                "{searchQuery}"
-              </h2>
+              <p className="text-xs text-ink-muted">Search results for</p>
+              <h2 className="text-lg font-bold text-ink tracking-tight">"{searchQuery}"</h2>
             </div>
-            <div className="flex items-center gap-1 bg-zinc-950 p-1 rounded-xl border border-zinc-800">
+            <div className="flex items-center gap-1 bg-subtle p-1 rounded-full border border-line-subtle">
               <button
                 onClick={() => setActiveSearchTab('Products')}
                 className={cn(
-                  'px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer',
+                  'px-3.5 py-1.5 rounded-full text-xs font-semibold transition-[transform,background-color,border-color,color,opacity,box-shadow] cursor-pointer tabular-nums',
                   activeSearchTab === 'Products'
-                    ? 'bg-purple-600 text-white'
-                    : 'text-zinc-400 hover:text-white'
+                    ? 'bg-cta text-cta-fg shadow-sm'
+                    : 'text-ink-secondary hover:text-ink',
                 )}
               >
                 Products ({processedProducts.length})
@@ -174,10 +165,10 @@ const Feed: React.FC<FeedProps> = ({
               <button
                 onClick={() => setActiveSearchTab('Shops')}
                 className={cn(
-                  'px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer',
+                  'px-3.5 py-1.5 rounded-full text-xs font-semibold transition-[transform,background-color,border-color,color,opacity,box-shadow] cursor-pointer tabular-nums',
                   activeSearchTab === 'Shops'
-                    ? 'bg-purple-600 text-white'
-                    : 'text-zinc-400 hover:text-white'
+                    ? 'bg-cta text-cta-fg shadow-sm'
+                    : 'text-ink-secondary hover:text-ink',
                 )}
               >
                 Shops ({matchingAccounts.length})
@@ -188,64 +179,68 @@ const Feed: React.FC<FeedProps> = ({
       )}
 
       {(!searchQuery || activeSearchTab === 'Products') && (
-        <div className="space-y-4">
-          <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-hide py-1">
+        <div className="space-y-3.5">
+          <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-hide">
             {FEED_CATEGORIES.map((cat) => (
               <button
                 key={cat}
                 onClick={() => setSelectedCategory(cat)}
                 className={cn(
-                  'px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap cursor-pointer select-none border flex-shrink-0',
+                  'px-4 py-2 rounded-full text-xs font-semibold transition-[transform,background-color,border-color,color,opacity,box-shadow] whitespace-nowrap cursor-pointer select-none border flex-shrink-0 active:scale-[0.98]',
                   selectedCategory === cat
-                    ? 'bg-purple-600 border-purple-500 text-white shadow-md'
-                    : 'bg-zinc-900/70 border-zinc-800/80 text-zinc-400 hover:text-white hover:bg-zinc-800'
+                    ? 'bg-cta border-cta text-cta-fg shadow-sm'
+                    : 'bg-surface border-line text-ink-secondary hover:text-ink hover:border-line-strong hover:bg-subtle',
                 )}
               >
                 {cat}
               </button>
             ))}
           </div>
-          <div className="flex flex-wrap items-center justify-between gap-4 pt-2 pb-1 border-b border-zinc-900/60 text-xs">
-            <div className="flex-1 min-w-[240px] flex items-center justify-between gap-4 flex-wrap">
+
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-1 pb-2 border-b border-line-subtle text-xs">
+            <div className="flex items-center gap-2.5 flex-wrap">
               <button
                 onClick={() => setInStockOnly(!inStockOnly)}
                 className={cn(
-                  'px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 border transition-all cursor-pointer',
+                  'px-3 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 border transition-[transform,background-color,border-color,color,opacity,box-shadow] cursor-pointer',
                   inStockOnly
-                    ? 'bg-purple-950/40 border-purple-500/40 text-purple-300'
-                    : 'bg-zinc-900/50 border-zinc-800/60 text-zinc-400 hover:text-white'
+                    ? 'bg-accent-soft border-accent-border text-accent-text'
+                    : 'bg-surface border-line text-ink-secondary hover:text-ink hover:border-line-strong',
                 )}
               >
                 <span
                   className={cn(
-                    'w-2 h-2 rounded-full',
-                    inStockOnly ? 'bg-purple-400' : 'bg-zinc-600'
+                    'w-1.5 h-1.5 rounded-full',
+                    inStockOnly ? 'bg-accent' : 'bg-line-strong',
                   )}
                 />
-                <span>In Stock Only</span>
+                <span>In stock only</span>
               </button>
-              <div className="flex items-center gap-1.5 bg-zinc-900/80 border border-zinc-800/80 rounded-xl px-2.5 py-1.5">
-                <ArrowUpDown className="w-3.5 h-3.5 text-zinc-400" />
-                <select
-                  value={sortBy}
-                  onChange={(e) => setSortBy(e.target.value as SortOption)}
-                  className="bg-transparent text-xs text-white font-medium focus:outline-none cursor-pointer pr-1"
-                >
-                  <option value="featured">Featured</option>
-                  <option value="price-asc">Price: Low to High</option>
-                  <option value="price-desc">Price: High to Low</option>
-                  <option value="newest">Newest Arrivals</option>
-                </select>
-              </div>
+
               {hasActiveFilters && (
                 <button
                   onClick={resetFilters}
-                  className="text-xs font-bold text-zinc-400 hover:text-white flex items-center gap-1 py-1 px-1.5 transition-colors cursor-pointer"
+                  className="text-xs font-semibold text-ink-muted hover:text-ink flex items-center gap-1 py-1 px-2 rounded-full hover:bg-subtle transition-colors cursor-pointer"
                 >
                   <X className="w-3.5 h-3.5" />
                   <span>Reset</span>
                 </button>
               )}
+            </div>
+
+            <div className="flex items-center gap-1.5 bg-surface border border-line rounded-full px-3 py-1.5">
+              <ArrowUpDown className="w-3.5 h-3.5 text-ink-muted" />
+              <select
+                value={sortBy}
+                onChange={(e) => setSortBy(e.target.value as SortOption)}
+                aria-label="Sort products"
+                className="bg-transparent text-xs text-ink font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 cursor-pointer pr-1"
+              >
+                <option value="featured">Featured</option>
+                <option value="price-asc">Price: Low to High</option>
+                <option value="price-desc">Price: High to Low</option>
+                <option value="newest">Newest Arrivals</option>
+              </select>
             </div>
           </div>
         </div>
@@ -253,11 +248,20 @@ const Feed: React.FC<FeedProps> = ({
 
       <AnimatePresence mode="wait">
         {loading ? (
-          <div className="flex flex-col items-center justify-center py-24 gap-3">
-            <div className="animate-spin rounded-full h-8 w-8 border-2 border-purple-500 border-t-transparent" />
-            <p className="text-xs text-zinc-500 font-medium">
-              Loading collection...
-            </p>
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5 gap-3.5 sm:gap-4 md:gap-5">
+            {Array.from({ length: 8 }).map((_, i) => (
+              <div
+                key={i}
+                className="rounded-2xl bg-surface border border-line-subtle overflow-hidden animate-pulse"
+              >
+                <div className="aspect-[4/5] sm:aspect-square bg-muted" />
+                <div className="p-3.5 space-y-2.5">
+                  <div className="h-3 w-2/3 bg-subtle rounded" />
+                  <div className="h-4 w-full bg-subtle rounded" />
+                  <div className="h-4 w-1/3 bg-muted rounded" />
+                </div>
+              </div>
+            ))}
           </div>
         ) : searchQuery && activeSearchTab === 'Shops' ? (
           <div className="space-y-4">
@@ -267,51 +271,47 @@ const Feed: React.FC<FeedProps> = ({
                   <div
                     key={acc.uid}
                     onClick={() => navigate(`/seller/${acc.uid}`)}
-                    className="p-4 bg-zinc-900/60 hover:bg-zinc-900 border border-zinc-800/80 hover:border-purple-500/40 rounded-2xl cursor-pointer transition-all flex items-center justify-between gap-3 group"
+                    className="p-4 bg-surface hover:bg-subtle/60 border border-line-subtle hover:border-line-strong rounded-2xl cursor-pointer transition-[transform,background-color,border-color,color,opacity,box-shadow] shadow-card shadow-card-hover flex items-center justify-between gap-3 group"
                   >
                     <div className="flex items-center gap-3 min-w-0">
-                      <div className="w-12 h-12 rounded-xl overflow-hidden border border-zinc-800 flex-shrink-0 flex items-center justify-center bg-zinc-950">
+                      <div className="w-12 h-12 rounded-full overflow-hidden border border-line flex-shrink-0 flex items-center justify-center bg-subtle">
                         {acc.photoURL ? (
                           <img
                             src={acc.photoURL}
-                            alt=""
+                            alt={acc.displayName || 'Shop'}
                             className="w-full h-full object-cover"
                           />
                         ) : (
-                          <div className="w-full h-full flex items-center justify-center bg-purple-950/30 text-purple-400 font-bold text-base">
+                          <div className="w-full h-full flex items-center justify-center bg-accent-soft text-accent-text font-bold text-base">
                             {(acc.displayName || 'S')[0].toUpperCase()}
                           </div>
                         )}
                       </div>
                       <div className="min-w-0">
-                        <h4 className="text-sm font-bold text-white group-hover:text-purple-300 transition-colors truncate">
+                        <h4 className="text-sm font-bold text-ink group-hover:text-accent-text transition-colors truncate">
                           {acc.displayName}
                         </h4>
                         {acc.username && (
-                          <p className="text-purple-400 text-xs font-medium">
-                            @{acc.username}
-                          </p>
+                          <p className="text-accent-text text-xs font-medium">@{acc.username}</p>
                         )}
                         {acc.bio && (
-                          <p className="text-zinc-500 text-xs truncate mt-0.5">
-                            {acc.bio}
-                          </p>
+                          <p className="text-ink-muted text-xs truncate mt-0.5">{acc.bio}</p>
                         )}
                       </div>
                     </div>
-                    <button className="text-xs font-bold text-purple-400 bg-purple-950/40 hover:bg-purple-900/60 border border-purple-500/20 px-3 py-1.5 rounded-xl transition-all flex-shrink-0">
-                      Visit Shop
+                    <button className="text-xs font-semibold text-cta-fg bg-cta hover:bg-cta-hover px-3.5 py-1.5 rounded-full transition-colors flex-shrink-0 cursor-pointer">
+                      Visit
                     </button>
                   </div>
                 ))}
               </div>
             ) : (
-              <div className="flex flex-col items-center justify-center py-20 text-center">
-                <div className="w-14 h-14 rounded-2xl bg-zinc-900/80 border border-zinc-800 flex items-center justify-center mb-3">
-                  <Store className="text-zinc-500 w-6 h-6" />
+              <div className="flex flex-col items-center justify-center py-20 text-center bg-surface rounded-3xl border border-line-subtle">
+                <div className="w-14 h-14 rounded-full bg-subtle border border-line-subtle flex items-center justify-center mb-3">
+                  <Store className="text-ink-muted w-6 h-6" />
                 </div>
-                <h3 className="text-sm font-bold text-white">No shops found</h3>
-                <p className="text-zinc-500 text-xs mt-1 max-w-[240px]">
+                <h3 className="text-sm font-bold text-ink">No shops found</h3>
+                <p className="text-ink-muted text-xs mt-1 max-w-[240px]">
                   No stores matching "{searchQuery}" were found.
                 </p>
               </div>
@@ -326,22 +326,20 @@ const Feed: React.FC<FeedProps> = ({
                 ))}
               </div>
             ) : (
-              <div className="flex flex-col items-center justify-center py-24 px-6 text-center bg-zinc-900/20 rounded-3xl border border-zinc-900">
-                <div className="w-16 h-16 rounded-2xl bg-zinc-900 border border-zinc-800 flex items-center justify-center mb-4">
-                  <ShoppingBag className="text-zinc-500 w-8 h-8" />
+              <div className="flex flex-col items-center justify-center py-24 px-6 text-center bg-surface rounded-3xl border border-line-subtle">
+                <div className="w-16 h-16 rounded-full bg-subtle border border-line-subtle flex items-center justify-center mb-4">
+                  <ShoppingBag className="text-ink-muted w-7 h-7" />
                 </div>
-                <h3 className="text-base font-bold text-white">
-                  No products found
-                </h3>
-                <p className="text-zinc-500 text-xs mt-1.5 max-w-sm leading-relaxed">
-                  Try adjusting categories or clearing filters.
+                <h3 className="text-base font-bold text-ink">No products found</h3>
+                <p className="text-ink-muted text-xs mt-1.5 max-w-sm leading-relaxed">
+                  Try picking another category or clearing your active filters.
                 </p>
                 {hasActiveFilters && (
                   <button
                     onClick={resetFilters}
-                    className="mt-5 px-4 py-2 bg-purple-600 hover:bg-purple-500 text-white rounded-xl text-xs font-bold transition-all shadow-md cursor-pointer"
+                    className="mt-5 px-5 py-2.5 bg-cta hover:bg-cta-hover text-cta-fg rounded-full text-xs font-semibold transition-[transform,background-color,border-color,color,opacity,box-shadow] cursor-pointer"
                   >
-                    Reset Filters
+                    Reset filters
                   </button>
                 )}
               </div>

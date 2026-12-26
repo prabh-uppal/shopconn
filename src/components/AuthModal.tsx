@@ -1,10 +1,11 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useAtom, useAtomValue } from 'jotai';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Eye, EyeOff, Loader2, Lock, ShoppingBag, Store, User, X } from 'lucide-react';
 import { useAuth } from '../lib/AuthContext';
 import { cn } from '../lib/utils';
 import { authModalModeAtom, authModalOpenAtom, authPromptReasonAtom } from '../store';
+import { BrandMark } from './BrandMark';
 
 export const AuthModal: React.FC = () => {
   const { signInWithEmail, signUpWithEmail, signInAnonymouslyUser, closeAuthModal } = useAuth();
@@ -18,6 +19,15 @@ export const AuthModal: React.FC = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') closeAuthModal();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isOpen, closeAuthModal]);
 
   const resetForm = (nextMode: 'signin' | 'signup') => {
     setMode(nextMode);
@@ -65,70 +75,67 @@ export const AuthModal: React.FC = () => {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="fixed inset-0 z-[100] bg-black/80 backdrop-blur-md flex items-center justify-center p-4"
+          className="fixed inset-0 z-[100] bg-backdrop backdrop-blur-sm flex items-center justify-center p-4"
           onClick={closeAuthModal}
         >
           <motion.div
-            initial={{ opacity: 0, scale: 0.95, y: 12 }}
+            role="dialog"
+            aria-modal="true"
+            aria-label={mode === 'signin' ? 'Sign in to SHOPCONN' : 'Create SHOPCONN account'}
+            initial={{ opacity: 0, scale: 0.96, y: 12 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.95, y: 12 }}
-            transition={{ duration: 0.2 }}
+            exit={{ opacity: 0, scale: 0.96, y: 12 }}
+            transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }}
             onClick={(e) => e.stopPropagation()}
-            className="relative w-full max-w-md bg-zinc-900 border border-zinc-800 rounded-[32px] p-6 sm:p-8 shadow-2xl text-zinc-100"
+            className="relative w-full max-w-md max-h-[90dvh] overflow-y-auto overscroll-contain bg-elevated border border-line rounded-3xl p-6 sm:p-8 shadow-modal text-ink"
           >
             <button
               type="button"
               onClick={closeAuthModal}
               aria-label="Close sign in dialog"
-              className="absolute top-5 right-5 p-2 rounded-xl bg-zinc-800/80 hover:bg-zinc-800 text-zinc-400 hover:text-white transition-colors cursor-pointer"
+              className="absolute top-4 right-4 p-2 rounded-full bg-subtle hover:bg-muted text-ink-secondary hover:text-ink transition-colors cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
 
             <div className="text-center mb-6">
-              <div className="w-14 h-14 bg-white rounded-2xl p-1.5 shadow-lg flex items-center justify-center mx-auto mb-3 overflow-hidden">
-                <img
-                  src="/assets/aistudio/Glossy_Purple_Shopping_Bag_Logo_07f0d43a.png"
-                  alt="SHOPCONN"
-                  className="w-full h-full object-contain"
-                />
-              </div>
-              <h2 className="text-xl font-black text-white tracking-tight">
+              <BrandMark size="lg" className="mx-auto mb-3.5" />
+              <h2 className="text-xl font-extrabold text-ink tracking-tight">
                 {mode === 'signin' ? 'Welcome back to SHOPCONN' : 'Create your SHOPCONN account'}
               </h2>
               {promptReason ? (
-                <div className="mt-2.5 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-purple-500/10 border border-purple-500/25 text-purple-300 text-xs font-medium">
+                <div className="mt-2.5 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-accent-soft border border-accent-border text-accent-text text-xs font-medium">
                   <Lock className="w-3.5 h-3.5 shrink-0" />
                   <span>{promptReason}</span>
                 </div>
               ) : (
-                <p className="text-xs text-zinc-400 mt-1.5">
+                <p className="text-xs text-ink-muted mt-1.5">
                   Sign in to like, comment, follow creators, and open your shop.
                 </p>
               )}
             </div>
 
-            <div className="grid grid-cols-2 gap-2 p-1 bg-zinc-950 rounded-2xl border border-zinc-800 mb-5">
+            <div className="grid grid-cols-2 gap-1.5 p-1 bg-subtle rounded-full border border-line-subtle mb-5">
               <button
                 type="button"
                 onClick={() => resetForm('signin')}
                 className={cn(
-                  'py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-all cursor-pointer',
+                  'py-2 rounded-full text-xs font-semibold transition-[transform,background-color,border-color,color,opacity,box-shadow] cursor-pointer',
                   mode === 'signin'
-                    ? 'bg-purple-600 text-white shadow'
-                    : 'text-zinc-400 hover:text-white',
+                    ? 'bg-cta text-cta-fg shadow-sm'
+                    : 'text-ink-secondary hover:text-ink',
                 )}
               >
-                Sign In
+                Sign in
               </button>
               <button
                 type="button"
                 onClick={() => resetForm('signup')}
                 className={cn(
-                  'py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-all cursor-pointer',
+                  'py-2 rounded-full text-xs font-semibold transition-[transform,background-color,border-color,color,opacity,box-shadow] cursor-pointer',
                   mode === 'signup'
-                    ? 'bg-purple-600 text-white shadow'
-                    : 'text-zinc-400 hover:text-white',
+                    ? 'bg-cta text-cta-fg shadow-sm'
+                    : 'text-ink-secondary hover:text-ink',
                 )}
               >
                 Register
@@ -139,57 +146,57 @@ export const AuthModal: React.FC = () => {
               {mode === 'signup' && (
                 <>
                   <div>
-                    <label className="block text-[11px] font-bold text-zinc-400 uppercase tracking-wider mb-1.5">
-                      Account Type
+                    <label className="block text-xs font-semibold text-ink-secondary mb-1.5">
+                      Account type
                     </label>
                     <div className="grid grid-cols-2 gap-2.5">
                       <button
                         type="button"
                         onClick={() => setRole('buyer')}
                         className={cn(
-                          'flex items-center gap-2 p-3 rounded-xl border text-left transition-all cursor-pointer',
+                          'flex items-center gap-2 p-3 rounded-xl border text-left transition-[transform,background-color,border-color,color,opacity,box-shadow] cursor-pointer',
                           role === 'buyer'
-                            ? 'border-purple-500 bg-purple-500/10 text-white'
-                            : 'border-zinc-800 bg-zinc-950 text-zinc-400 hover:border-zinc-700',
+                            ? 'border-accent bg-accent-soft text-ink'
+                            : 'border-line bg-canvas text-ink-secondary hover:border-line-strong',
                         )}
                       >
-                        <ShoppingBag className="w-4 h-4 text-purple-400 shrink-0" />
+                        <ShoppingBag className="w-4 h-4 text-accent-text shrink-0" />
                         <div>
                           <p className="text-xs font-bold">Shopper</p>
-                          <p className="text-[10px] text-zinc-400">Explore & buy</p>
+                          <p className="text-[10px] text-ink-muted">Explore &amp; buy</p>
                         </div>
                       </button>
                       <button
                         type="button"
                         onClick={() => setRole('seller')}
                         className={cn(
-                          'flex items-center gap-2 p-3 rounded-xl border text-left transition-all cursor-pointer',
+                          'flex items-center gap-2 p-3 rounded-xl border text-left transition-[transform,background-color,border-color,color,opacity,box-shadow] cursor-pointer',
                           role === 'seller'
-                            ? 'border-purple-500 bg-purple-500/10 text-white'
-                            : 'border-zinc-800 bg-zinc-950 text-zinc-400 hover:border-zinc-700',
+                            ? 'border-accent bg-accent-soft text-ink'
+                            : 'border-line bg-canvas text-ink-secondary hover:border-line-strong',
                         )}
                       >
-                        <Store className="w-4 h-4 text-purple-400 shrink-0" />
+                        <Store className="w-4 h-4 text-accent-text shrink-0" />
                         <div>
-                          <p className="text-xs font-bold">Shop Owner</p>
-                          <p className="text-[10px] text-zinc-400">Open a shop</p>
+                          <p className="text-xs font-bold">Shop owner</p>
+                          <p className="text-[10px] text-ink-muted">Open a shop</p>
                         </div>
                       </button>
                     </div>
                   </div>
 
                   <div>
-                    <label className="block text-[11px] font-bold text-zinc-400 uppercase tracking-wider mb-1.5">
-                      Full Name
+                    <label className="block text-xs font-semibold text-ink-secondary mb-1.5">
+                      Full name
                     </label>
                     <div className="relative">
-                      <User className="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                      <User className="w-4 h-4 text-ink-muted absolute left-3.5 top-1/2 -translate-y-1/2" />
                       <input
                         type="text"
                         value={displayName}
                         onChange={(e) => setDisplayName(e.target.value)}
-                        placeholder="Alex Rivera"
-                        className="w-full bg-zinc-950 border border-zinc-800 rounded-xl pl-10 pr-4 py-3 text-sm text-white focus:border-purple-500 outline-none transition-colors"
+                        placeholder="Meera Nair"
+                        className="w-full bg-canvas border border-line rounded-xl pl-10 pr-4 py-3 text-sm text-ink placeholder:text-ink-muted focus:border-line-strong focus:ring-2 focus:ring-accent/15 outline-none transition-[transform,background-color,border-color,color,opacity,box-shadow]"
                         required
                       />
                     </div>
@@ -198,39 +205,45 @@ export const AuthModal: React.FC = () => {
               )}
 
               <div>
-                <label className="block text-[11px] font-bold text-zinc-400 uppercase tracking-wider mb-1.5">
-                  {mode === 'signin' ? 'Email or Username' : 'Email'}
+                <label className="block text-xs font-semibold text-ink-secondary mb-1.5">
+                  {mode === 'signin' ? 'Email or username' : 'Email'}
                 </label>
                 <input
                   type={mode === 'signin' ? 'text' : 'email'}
+                  name="identifier"
+                  autoComplete={mode === 'signin' ? 'username' : 'email'}
+                  autoCapitalize="none"
+                  spellCheck={false}
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder={
                     mode === 'signin' ? 'you@example.com or @username' : 'you@example.com'
                   }
-                  className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-3 text-sm text-white focus:border-purple-500 outline-none transition-colors"
+                  className="w-full bg-canvas border border-line rounded-xl px-4 py-3 text-sm text-ink placeholder:text-ink-muted focus:border-line-strong focus:ring-2 focus:ring-accent/15 outline-none transition-[transform,background-color,border-color,color,opacity,box-shadow]"
                   required
                 />
               </div>
 
               <div>
-                <label className="block text-[11px] font-bold text-zinc-400 uppercase tracking-wider mb-1.5">
+                <label className="block text-xs font-semibold text-ink-secondary mb-1.5">
                   Password
                 </label>
                 <div className="relative">
                   <input
                     type={showPassword ? 'text' : 'password'}
+                    name="password"
+                    autoComplete={mode === 'signin' ? 'current-password' : 'new-password'}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder={mode === 'signup' ? 'At least 6 characters' : '••••••••'}
                     minLength={mode === 'signup' ? 6 : undefined}
-                    className="w-full bg-zinc-950 border border-zinc-800 rounded-xl pl-4 pr-11 py-3 text-sm text-white focus:border-purple-500 outline-none transition-colors"
+                    className="w-full bg-canvas border border-line rounded-xl pl-4 pr-11 py-3 text-sm text-ink placeholder:text-ink-muted focus:border-line-strong focus:ring-2 focus:ring-accent/15 outline-none transition-[transform,background-color,border-color,color,opacity,box-shadow]"
                     required
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword((prev) => !prev)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-zinc-300 cursor-pointer"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-muted hover:text-ink cursor-pointer"
                     aria-label={showPassword ? 'Hide password' : 'Show password'}
                   >
                     {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -239,7 +252,7 @@ export const AuthModal: React.FC = () => {
               </div>
 
               {error && (
-                <div className="p-3 bg-red-500/10 border border-red-500/25 text-red-400 text-xs rounded-xl">
+                <div role="alert" aria-live="polite" className="p-3 bg-danger-soft border border-danger-border text-danger-text text-xs rounded-xl font-medium">
                   {error}
                 </div>
               )}
@@ -247,31 +260,31 @@ export const AuthModal: React.FC = () => {
               <button
                 type="submit"
                 disabled={submitting}
-                className="w-full bg-purple-600 hover:bg-purple-700 text-white py-3.5 px-6 rounded-2xl font-black text-xs uppercase tracking-wider transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+                className="w-full bg-accent hover:bg-accent-hover text-accent-fg py-3.5 px-6 rounded-full font-semibold text-sm shadow-accent transition-[transform,background-color,border-color,color,opacity,box-shadow] flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
               >
                 {submitting ? (
                   <>
                     <Loader2 className="w-4 h-4 animate-spin" />
-                    {mode === 'signin' ? 'Signing In...' : 'Creating Account...'}
+                    {mode === 'signin' ? 'Signing in…' : 'Creating account…'}
                   </>
                 ) : mode === 'signin' ? (
-                  'Sign In'
+                  'Sign in'
                 ) : (
-                  'Create Account & Continue'
+                  'Create account & continue'
                 )}
               </button>
             </form>
 
-            <div className="mt-4 pt-4 border-t border-zinc-800/80 flex flex-col items-center gap-2">
-              <p className="text-[11px] text-zinc-500">
-                Your session stays signed in automatically until you log out.
+            <div className="mt-5 pt-4 border-t border-line-subtle flex flex-col items-center gap-2">
+              <p className="text-[11px] text-ink-muted">
+                Stay signed in automatically until you log out.
               </p>
               <button
                 type="button"
                 onClick={signInAnonymouslyUser}
-                className="text-xs font-semibold text-zinc-400 hover:text-white transition-colors cursor-pointer"
+                className="text-xs font-semibold text-ink-secondary hover:text-ink transition-colors cursor-pointer"
               >
-                Continue browsing as Guest (limited actions)
+                Continue browsing as guest
               </button>
             </div>
           </motion.div>

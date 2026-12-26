@@ -35,7 +35,6 @@ export const EmailVerificationModal: React.FC = () => {
       return;
     }
 
-    // Handle pasting a 6-digit code into any box
     if (clean.length > 1) {
       const pasted = clean.slice(0, 6).split('');
       const next = ['', '', '', '', '', ''];
@@ -51,9 +50,7 @@ export const EmailVerificationModal: React.FC = () => {
     const next = [...digits];
     next[index] = clean;
     setDigits(next);
-    if (index < 5) {
-      inputRefs.current[index + 1]?.focus();
-    }
+    if (index < 5) inputRefs.current[index + 1]?.focus();
   };
 
   const handleKeyDown = (index: number, e: React.KeyboardEvent<HTMLInputElement>) => {
@@ -68,7 +65,7 @@ export const EmailVerificationModal: React.FC = () => {
     setStatusMessage(null);
 
     if (code.length !== 6) {
-      setError('Please enter all 6 digits from your Gmail verification message.');
+      setError('Please enter all 6 digits from your verification email.');
       return;
     }
 
@@ -105,21 +102,25 @@ export const EmailVerificationModal: React.FC = () => {
       <motion.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
-        className="fixed inset-0 z-[105] bg-black/90 backdrop-blur-lg flex items-center justify-center p-4"
+        className="fixed inset-0 z-[105] bg-backdrop backdrop-blur-md flex items-center justify-center p-4"
       >
         <motion.div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Email verification"
           initial={{ opacity: 0, y: 16, scale: 0.97 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
-          className="w-full max-w-md bg-zinc-900 border border-zinc-800 rounded-[32px] p-6 sm:p-8 shadow-2xl text-zinc-100 text-center"
+          transition={{ duration: 0.22, ease: [0.23, 1, 0.32, 1] }}
+          className="w-full max-w-md bg-elevated border border-line rounded-3xl p-6 sm:p-8 shadow-modal text-ink text-center"
         >
-          <div className="w-14 h-14 rounded-2xl bg-purple-500/15 border border-purple-500/30 text-purple-400 flex items-center justify-center mx-auto mb-4">
+          <div className="w-14 h-14 rounded-2xl bg-accent-soft border border-accent-border text-accent-text flex items-center justify-center mx-auto mb-4">
             <Mail className="w-7 h-7" />
           </div>
 
-          <h2 className="text-2xl font-black text-white tracking-tight">Verify your email</h2>
-          <p className="text-xs text-zinc-400 mt-2 leading-relaxed">
-            We sent a 6-digit verification code via Gmail to{' '}
-            <span className="text-white font-bold">{authUser.email}</span>.
+          <h2 className="text-2xl font-extrabold text-ink tracking-tight">Verify your email</h2>
+          <p className="text-xs text-ink-secondary mt-2 leading-relaxed">
+            We sent a 6-digit verification code to{' '}
+            <span className="text-ink font-bold">{authUser.email}</span>.
           </p>
 
           <form onSubmit={handleVerify} className="mt-6 space-y-5">
@@ -137,19 +138,19 @@ export const EmailVerificationModal: React.FC = () => {
                   value={digit}
                   onChange={(e) => handleDigitChange(index, e.target.value)}
                   onKeyDown={(e) => handleKeyDown(index, e)}
-                  className="w-full aspect-square bg-zinc-950 border border-zinc-800 focus:border-purple-500 rounded-2xl text-center text-xl font-black text-white outline-none transition-colors"
+                  className="w-full aspect-square bg-canvas border border-line focus:border-accent focus:ring-2 focus:ring-accent/20 rounded-xl text-center text-xl font-extrabold text-ink outline-none transition-[transform,background-color,border-color,color,opacity,box-shadow] tabular-nums"
                 />
               ))}
             </div>
 
             {error && (
-              <div className="p-3 bg-red-500/10 border border-red-500/25 text-red-400 text-xs rounded-xl text-left">
+              <div role="alert" aria-live="polite" className="p-3 bg-danger-soft border border-danger-border text-danger-text text-xs rounded-xl text-left font-medium">
                 {error}
               </div>
             )}
 
             {statusMessage && (
-              <div className="p-3 bg-emerald-500/10 border border-emerald-500/25 text-emerald-400 text-xs rounded-xl text-left flex items-center gap-2">
+              <div role="status" aria-live="polite" className="p-3 bg-success-soft border border-success-border text-success-text text-xs rounded-xl text-left flex items-center gap-2 font-medium">
                 <CheckCircle2 className="w-4 h-4 shrink-0" />
                 <span>{statusMessage}</span>
               </div>
@@ -158,34 +159,34 @@ export const EmailVerificationModal: React.FC = () => {
             <button
               type="submit"
               disabled={submitting || code.length !== 6}
-              className="w-full bg-purple-600 hover:bg-purple-700 text-white py-3.5 px-6 rounded-2xl font-black text-xs uppercase tracking-wider transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+              className="w-full bg-accent hover:bg-accent-hover text-accent-fg py-3.5 px-6 rounded-full font-semibold text-sm shadow-accent transition-[transform,background-color,border-color,color,opacity,box-shadow] flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
             >
               {submitting ? (
                 <>
                   <Loader2 className="w-4 h-4 animate-spin" />
-                  Verifying...
+                  Verifying…
                 </>
               ) : (
-                'Verify Code'
+                'Verify code'
               )}
             </button>
           </form>
 
-          <div className="mt-5 pt-4 border-t border-zinc-800/80 flex items-center justify-between text-xs">
+          <div className="mt-5 pt-4 border-t border-line-subtle flex items-center justify-between text-xs">
             <button
               type="button"
               onClick={handleResend}
               disabled={cooldown > 0 || resending}
-              className="inline-flex items-center gap-1.5 text-purple-400 hover:text-purple-300 font-bold cursor-pointer disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 text-accent-text hover:underline font-semibold cursor-pointer disabled:opacity-50"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${resending ? 'animate-spin' : ''}`} />
-              <span>{cooldown > 0 ? `Resend in ${cooldown}s` : 'Resend Code'}</span>
+              <span>{cooldown > 0 ? `Resend in ${cooldown}s` : 'Resend code'}</span>
             </button>
 
             <button
               type="button"
               onClick={() => void logout()}
-              className="inline-flex items-center gap-1.5 text-zinc-400 hover:text-white font-semibold cursor-pointer"
+              className="inline-flex items-center gap-1.5 text-ink-secondary hover:text-ink font-medium cursor-pointer"
             >
               <LogOut className="w-3.5 h-3.5" />
               <span>Use different email</span>

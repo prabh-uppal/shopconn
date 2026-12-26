@@ -27,7 +27,7 @@ interface ProductCardProps {
 
 export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
   const navigate = useNavigate();
-  const { user, signIn } = useAuth();
+  const { user, isAuthenticated, openAuthModal } = useAuth();
   const { addToCart } = useCart();
 
   const [isSaved, setIsSaved] = useState(false);
@@ -45,8 +45,8 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
 
   const handleToggleWishlist = (e: React.MouseEvent) => {
     e.stopPropagation();
-    if (!user || user.isLocalGuest) {
-      alert('Please sign in to save products.');
+    if (!isAuthenticated || !user || user.isLocalGuest) {
+      openAuthModal('Sign in to save items to your wishlist.');
       return;
     }
     if (isTogglingSave) return;
@@ -56,7 +56,6 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
     setIsTogglingSave(false);
   };
 
-  // Quick Add To Cart
   const handleAddToCart = (e: React.MouseEvent) => {
     e.stopPropagation();
     if (product.inventoryCount !== undefined && product.inventoryCount <= 0) return;
@@ -75,17 +74,11 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
     );
 
     setJustAdded(true);
-    setTimeout(() => {
-      setJustAdded(false);
-    }, 1800);
+    setTimeout(() => setJustAdded(false), 1800);
   };
 
-  // Navigate to product detail
-  const handleCardClick = () => {
-    navigate(`/product/${product.id}`);
-  };
+  const handleCardClick = () => navigate(`/product/${product.id}`);
 
-  // Navigate to seller store
   const handleSellerClick = (e: React.MouseEvent) => {
     e.stopPropagation();
     if (product.sellerId) {
@@ -107,15 +100,23 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
   const secondaryImage = product.imageUrls?.[1];
 
   return (
-    <div
+    <article
+      role="link"
+      tabIndex={0}
+      aria-label={`${product.title}, ${formatCurrency(product.price)}`}
       onClick={handleCardClick}
+      onKeyDown={(e) => {
+        if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) {
+          e.preventDefault();
+          handleCardClick();
+        }
+      }}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
-      className="group bg-zinc-900/60 hover:bg-zinc-900 border border-zinc-800/80 hover:border-zinc-700/80 rounded-2xl overflow-hidden flex flex-col cursor-pointer transition-all duration-300 hover:shadow-xl hover:shadow-black/50 select-none"
+      className="group bg-surface border border-line-subtle hover:border-line rounded-2xl overflow-hidden flex flex-col cursor-pointer transition-[transform,background-color,border-color,color,opacity,box-shadow] duration-200 shadow-card shadow-card-hover select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40"
     >
-      {/* Product Image Area */}
-      <div className="relative aspect-[4/5] sm:aspect-square w-full overflow-hidden bg-zinc-950">
-        {/* Primary Image */}
+      {/* Product Photo Area */}
+      <div className="relative aspect-[4/5] sm:aspect-square w-full overflow-hidden bg-subtle">
         <img
           src={primaryImage}
           alt={product.title}
@@ -126,7 +127,6 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
           )}
         />
 
-        {/* Secondary Image for smooth hover preview */}
         {secondaryImage && (
           <img
             src={secondaryImage}
@@ -141,132 +141,128 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
 
         {/* Top Floating Controls */}
         <div className="absolute top-2.5 inset-x-2.5 flex items-center justify-between z-10 pointer-events-none">
-          {/* Status badge if low stock or out of stock */}
           <div>
             {isOutOfStock ? (
-              <span className="px-2 py-0.5 text-[10px] font-bold tracking-wide uppercase bg-red-950/80 text-red-400 border border-red-500/30 rounded-md backdrop-blur-md">
-                Sold Out
+              <span className="px-2 py-0.5 text-[10px] font-bold tracking-wide uppercase bg-danger text-accent-fg rounded-md shadow-sm">
+                Sold out
               </span>
             ) : isLowStock ? (
-              <span className="px-2 py-0.5 text-[10px] font-bold tracking-wide uppercase bg-amber-950/80 text-amber-300 border border-amber-500/30 rounded-md backdrop-blur-md">
-                Only {product.inventoryCount} Left
+              <span className="px-2 py-0.5 text-[10px] font-bold tracking-wide uppercase bg-warning text-accent-fg rounded-md shadow-sm">
+                Only {product.inventoryCount} left
               </span>
             ) : (
-              <span className="px-2 py-0.5 text-[10px] font-bold tracking-wide text-zinc-300 bg-black/60 border border-zinc-800/80 rounded-md backdrop-blur-md">
+              <span className="px-2 py-0.5 text-[10px] font-semibold tracking-wide text-scrim-fg bg-scrim rounded-md backdrop-blur-md">
                 {product.category || 'Featured'}
               </span>
             )}
           </div>
 
-          {/* Save / Wishlist Button */}
           <button
             onClick={handleToggleWishlist}
             disabled={isTogglingSave}
             title={isSaved ? 'Saved' : 'Save item'}
+            aria-label={isSaved ? 'Remove from saved items' : 'Save item'}
             className={cn(
-              'w-8 h-8 rounded-full flex items-center justify-center transition-all pointer-events-auto backdrop-blur-md border shadow-md cursor-pointer',
+              'w-8 h-8 rounded-full flex items-center justify-center transition-[transform,background-color,border-color,color,opacity,box-shadow] pointer-events-auto shadow-md cursor-pointer active:scale-90',
               isSaved
-                ? 'bg-purple-600/30 text-purple-400 border-purple-500/50'
-                : 'bg-black/60 text-zinc-300 hover:text-white hover:bg-black/80 border-zinc-800/80',
+                ? 'bg-accent text-accent-fg'
+                : 'bg-surface/90 text-ink hover:bg-surface backdrop-blur-md',
             )}
           >
             <Bookmark
-              className={cn('w-4 h-4 transition-transform', isSaved && 'fill-purple-400 scale-110')}
+              className={cn('w-4 h-4 transition-transform', isSaved && 'fill-current scale-105')}
             />
           </button>
         </div>
 
-        {/* Quick Add To Cart Hover Overlay on Desktop */}
-        <div className="absolute inset-x-2.5 bottom-2.5 hidden sm:flex pointer-events-none transition-all duration-300 opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 z-10">
+        {/* Desktop Quick Add Hover Overlay */}
+        <div className="absolute inset-x-2.5 bottom-2.5 hidden sm:flex pointer-events-none transition-[transform,background-color,border-color,color,opacity,box-shadow] duration-200 opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 z-10">
           <button
             onClick={handleAddToCart}
             disabled={isOutOfStock}
             className={cn(
-              'w-full py-2.5 px-3 rounded-xl font-bold text-xs flex items-center justify-center gap-2 shadow-lg transition-all pointer-events-auto cursor-pointer',
+              'w-full py-2.5 px-3 rounded-full font-semibold text-xs flex items-center justify-center gap-1.5 shadow-lg transition-[transform,background-color,border-color,color,opacity,box-shadow] pointer-events-auto cursor-pointer active:scale-[0.98]',
               isOutOfStock
-                ? 'bg-zinc-800 text-zinc-500 cursor-not-allowed'
+                ? 'bg-muted text-ink-muted cursor-not-allowed'
                 : justAdded
-                  ? 'bg-emerald-600 text-white shadow-emerald-950/50'
-                  : 'bg-purple-600 hover:bg-purple-500 text-white shadow-purple-950/50 active:scale-95',
+                  ? 'bg-success text-accent-fg'
+                  : 'bg-cta hover:bg-cta-hover text-cta-fg',
             )}
           >
             {justAdded ? (
               <>
-                <Check className="w-3.5 h-3.5 stroke-[3]" />
-                <span>Added to Cart</span>
+                <Check className="w-3.5 h-3.5 stroke-[2.6]" />
+                <span>Added to bag</span>
               </>
             ) : (
               <>
                 <ShoppingBag className="w-3.5 h-3.5" />
-                <span>{isOutOfStock ? 'Out of Stock' : 'Quick Add'}</span>
+                <span>{isOutOfStock ? 'Out of stock' : 'Quick add'}</span>
               </>
             )}
           </button>
         </div>
       </div>
 
-      {/* Product Information Section */}
-      <div className="p-3 sm:p-4 flex flex-col flex-1 justify-between gap-2.5">
-        <div className="space-y-1.5">
-          {/* Seller / Brand Info & Trust Marker */}
-          <div className="flex items-center justify-between text-xs text-zinc-400 gap-1.5">
+      {/* Product Info */}
+      <div className="p-3 sm:p-3.5 flex flex-col flex-1 justify-between gap-2">
+        <div className="space-y-1">
+          <div className="flex items-center justify-between text-xs text-ink-muted gap-1.5">
             <button
               onClick={handleSellerClick}
-              className="flex items-center gap-1 hover:text-purple-400 transition-colors truncate max-w-[70%]"
+              className="flex items-center gap-1 hover:text-accent-text transition-colors truncate max-w-[70%] cursor-pointer"
               title={`View shop ${product.sellerName || 'Creator'}`}
             >
-              <Store className="w-3 h-3 text-zinc-500 flex-shrink-0" />
+              <Store className="w-3 h-3 shrink-0" />
               <span className="truncate font-medium">{product.sellerName || 'Direct Creator'}</span>
             </button>
-            <div className="flex items-center gap-1 text-amber-400 font-semibold text-[11px] flex-shrink-0">
-              <Star className="w-3 h-3 fill-amber-400 stroke-amber-400" />
+            <div className="flex items-center gap-0.5 text-ink font-semibold text-[11px] flex-shrink-0 tabular-nums">
+              <Star className="w-3 h-3 fill-warning text-warning" />
               <span>4.8</span>
             </div>
           </div>
 
-          {/* Title */}
-          <h3 className="font-semibold text-xs sm:text-sm text-zinc-100 group-hover:text-purple-300 transition-colors line-clamp-2 leading-snug">
+          <h3 className="font-semibold text-xs sm:text-sm text-ink group-hover:text-accent-text transition-colors line-clamp-2 leading-snug">
             {product.title}
           </h3>
         </div>
 
-        {/* Pricing & Stock Details */}
-        <div className="pt-1.5 border-t border-zinc-800/60 flex items-center justify-between gap-2">
-          <div className="flex items-baseline gap-1.5 flex-wrap">
-            <span className="text-sm sm:text-base font-extrabold text-white tracking-tight">
+        <div className="pt-2 border-t border-line-subtle flex items-center justify-between gap-2">
+          <div className="flex items-baseline gap-1.5 flex-wrap tabular-nums">
+            <span className="text-sm sm:text-[15px] font-extrabold text-ink tracking-tight">
               {formatCurrency(product.price)}
             </span>
             {originalPrice > product.price && (
-              <span className="text-[11px] text-zinc-500 line-through">
+              <span className="text-[11px] text-ink-muted line-through">
                 {formatCurrency(originalPrice)}
               </span>
             )}
-            <span className="text-[10px] font-bold text-emerald-400 hidden xs:inline">18% OFF</span>
+            <span className="text-[10px] font-bold text-accent-text hidden xs:inline">18% off</span>
           </div>
 
-          {/* Mobile Quick Add icon */}
           <button
             onClick={handleAddToCart}
             disabled={isOutOfStock}
+            aria-label={isOutOfStock ? 'Out of stock' : 'Add to bag'}
             className={cn(
-              'sm:hidden w-8 h-8 rounded-xl flex items-center justify-center transition-all cursor-pointer flex-shrink-0 border',
+              'sm:hidden w-8 h-8 rounded-full flex items-center justify-center transition-[transform,background-color,border-color,color,opacity,box-shadow] cursor-pointer flex-shrink-0 active:scale-90',
               isOutOfStock
-                ? 'bg-zinc-800 text-zinc-600 border-zinc-700'
+                ? 'bg-muted text-ink-muted'
                 : justAdded
-                  ? 'bg-emerald-600 text-white border-emerald-500 shadow-md'
-                  : 'bg-purple-600 text-white hover:bg-purple-500 border-purple-500 shadow-sm',
+                  ? 'bg-success text-accent-fg shadow-sm'
+                  : 'bg-cta text-cta-fg hover:bg-cta-hover shadow-sm',
             )}
-            title="Add to cart"
+            title="Add to bag"
           >
             {justAdded ? (
-              <Check className="w-4 h-4 stroke-[3]" />
+              <Check className="w-4 h-4 stroke-[2.6]" />
             ) : (
               <ShoppingBag className="w-4 h-4" />
             )}
           </button>
         </div>
       </div>
-    </div>
+    </article>
   );
 };
 

@@ -12,117 +12,102 @@ export const OrderConfirmationPage: React.FC = () => {
 
   useEffect(() => {
     if (!orderId) return;
-
     const order = getOrders().find((o) => o.id === orderId);
     setOrderData(order || null);
     setLoading(false);
   }, [orderId]);
 
   return (
-    <div className="max-w-2xl mx-auto pb-24 bg-black min-h-screen px-4 flex flex-col justify-center items-center">
-      {/* Success Celebration Checkmark Banner */}
+    <div className="max-w-2xl mx-auto pb-24 bg-canvas min-h-dvh px-4 flex flex-col justify-center items-center">
       <motion.div
-        initial={{ scale: 0.5, opacity: 0 }}
+        initial={{ scale: 0.6, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
-        transition={{ type: 'spring', damping: 15, stiffness: 100 }}
-        className="w-20 h-20 bg-purple-900/10 border-2 border-purple-500 rounded-3xl flex items-center justify-center mb-6 shadow-2xl shadow-purple-950/40 relative"
+        transition={{ type: 'spring', damping: 18, stiffness: 200 }}
+        className="w-20 h-20 bg-success-soft border-2 border-success-border rounded-full flex items-center justify-center mb-6 shadow-card"
       >
-        <CheckCircle2 className="w-10 h-10 text-purple-400 fill-purple-950/20" />
-        <motion.div
-          animate={{ scale: [1, 1.15, 1] }}
-          transition={{ repeat: Infinity, duration: 2, ease: 'easeInOut' }}
-          className="absolute inset-0 rounded-3xl border border-purple-500/20 pointer-events-none"
-        />
+        <CheckCircle2 className="w-10 h-10 text-success-text" />
       </motion.div>
 
       <motion.h2
-        initial={{ y: 15, opacity: 0 }}
+        initial={{ y: 12, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
-        transition={{ delay: 0.15 }}
-        className="text-2xl font-black text-white tracking-tight leading-none mb-3 text-center"
+        transition={{ delay: 0.12 }}
+        className="text-2xl sm:text-3xl font-extrabold text-ink tracking-tight mb-2 text-center"
       >
-        Order Confirmed!
+        Order confirmed
       </motion.h2>
 
       <motion.p
-        initial={{ y: 15, opacity: 0 }}
+        initial={{ y: 12, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
-        transition={{ delay: 0.2 }}
-        className="text-zinc-400 text-xs text-center max-w-sm mb-8 leading-relaxed font-semibold uppercase tracking-wider"
+        transition={{ delay: 0.18 }}
+        className="text-ink-secondary text-sm text-center max-w-sm mb-8 leading-relaxed"
       >
-        Your payout is locked in local escrow. The seller has been notified to pick, pack, and
-        prepare shipment!
+        Your payment is secured in escrow. The shop has been notified to pack and ship your order.
       </motion.p>
 
-      {/* Info Card displays */}
       {!loading && orderData && (
         <motion.div
-          initial={{ y: 25, opacity: 0 }}
+          initial={{ y: 20, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
-          transition={{ delay: 0.3 }}
-          className="w-full bg-zinc-950 border border-zinc-900 rounded-[2rem] p-5 mb-8 space-y-4 max-w-md"
+          transition={{ delay: 0.25 }}
+          className="w-full bg-surface border border-line-subtle shadow-card rounded-3xl p-5 mb-8 space-y-4 max-w-md"
         >
-          <div className="flex justify-between items-center pb-3 border-b border-zinc-900 text-xs">
-            <span className="text-zinc-500 font-bold uppercase tracking-wider">
-              Transaction Code
-            </span>
-            <span className="text-purple-400 font-mono font-bold uppercase select-all bg-zinc-900 px-2 py-0.5 rounded-md">
-              {orderData.id.replace('order_', '#HS-')}
+          <div className="flex justify-between items-center pb-3 border-b border-line-subtle text-xs">
+            <span className="text-ink-muted font-semibold">Order reference</span>
+            <span className="text-ink font-mono font-bold uppercase select-all bg-subtle px-2.5 py-1 rounded-md">
+              {orderData.id.replace('order_', '#SC-')}
             </span>
           </div>
 
-          <div className="flex gap-4 items-start text-left text-xs leading-relaxed">
-            <MapPin className="w-4 h-4 text-zinc-500 mt-0.5 flex-shrink-0" />
+          <div className="flex gap-3 items-start text-left text-xs leading-relaxed">
+            <MapPin className="w-4 h-4 text-accent-text mt-0.5 flex-shrink-0" />
             <div>
-              <p className="text-zinc-500 font-bold uppercase tracking-widest text-[9px]">
-                Delivering To
-              </p>
-              <h4 className="font-bold text-white mt-1">{orderData.deliveryAddress?.fullName}</h4>
-              <p className="text-zinc-400 text-[11px] mt-0.5">
-                {orderData.deliveryAddress?.street}
-              </p>
-              <p className="text-zinc-500 text-[10px] uppercase font-bold mt-0.5">
-                {orderData.deliveryAddress?.city} • {orderData.deliveryAddress?.zipCode}
+              <p className="text-ink-muted font-semibold text-[11px]">Delivering to</p>
+              <h4 className="font-bold text-ink mt-0.5 text-sm">
+                {orderData.deliveryAddress?.fullName}
+              </h4>
+              <p className="text-ink-secondary mt-0.5">{orderData.deliveryAddress?.street}</p>
+              <p className="text-ink-muted mt-0.5">
+                {orderData.deliveryAddress?.city} · {orderData.deliveryAddress?.zipCode}
               </p>
             </div>
           </div>
 
-          <div className="flex justify-between items-center pt-3 border-t border-zinc-900 text-xs">
-            <span className="text-zinc-500 font-bold uppercase tracking-wider">Amount Paid</span>
-            <span className="text-white font-black text-sm">
+          <div className="flex justify-between items-center pt-3 border-t border-line-subtle text-sm tabular-nums">
+            <span className="text-ink-secondary font-medium">Amount total</span>
+            <span className="text-ink font-extrabold text-base">
               {formatCurrency(orderData.totalAmount)}
             </span>
           </div>
         </motion.div>
       )}
 
-      {/* Action triggers */}
       <motion.div
-        initial={{ y: 20, opacity: 0 }}
+        initial={{ y: 16, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
-        transition={{ delay: 0.4 }}
+        transition={{ delay: 0.32 }}
         className="flex flex-col gap-3 w-full max-w-xs"
       >
         <Link
           to="/orders"
-          className="w-full py-3.5 bg-purple-600 hover:bg-purple-700 text-white rounded-2xl text-xs font-black uppercase tracking-wider text-center flex items-center justify-center gap-2 shadow-lg shadow-purple-900/10 transition-colors"
+          className="w-full py-3.5 bg-cta hover:bg-cta-hover text-cta-fg rounded-full text-sm font-semibold text-center flex items-center justify-center gap-2 shadow-card transition-colors"
         >
-          <span>Track Order Progress</span>
+          <span>Track order progress</span>
           <ArrowRight className="w-4 h-4" />
         </Link>
 
         <Link
           to="/"
-          className="w-full py-3.5 bg-zinc-900 hover:bg-zinc-850 border border-zinc-800 text-zinc-400 hover:text-white rounded-2xl text-xs font-black uppercase tracking-wider text-center transition-colors"
+          className="w-full py-3.5 bg-surface hover:bg-subtle border border-line text-ink rounded-full text-sm font-semibold text-center transition-colors"
         >
-          Keep Browsing
+          Continue shopping
         </Link>
       </motion.div>
 
-      {/* Trust Signer */}
-      <div className="flex items-center gap-1.5 mt-10 text-[10px] text-zinc-650 font-bold uppercase tracking-wide">
-        <ShieldCheck className="w-4 h-4 text-emerald-500" />
-        <span>100% Secure Escrow Checkout Protection</span>
+      <div className="flex items-center gap-1.5 mt-10 text-xs text-ink-muted font-medium">
+        <ShieldCheck className="w-4 h-4 text-success-text" />
+        <span>Escrow checkout protection</span>
       </div>
     </div>
   );

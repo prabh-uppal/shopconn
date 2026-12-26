@@ -153,16 +153,19 @@ export const OnboardingModal: React.FC = () => {
       <motion.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
-        className="fixed inset-0 z-[110] bg-black/90 backdrop-blur-lg flex items-center justify-center p-4 overflow-y-auto"
+        className="fixed inset-0 z-[110] bg-backdrop backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto"
       >
         <motion.div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Account onboarding"
           initial={{ opacity: 0, y: 16, scale: 0.97 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
-          className="w-full max-w-lg bg-zinc-900 border border-zinc-800 rounded-[32px] p-6 sm:p-8 shadow-2xl text-zinc-100 my-8"
+          transition={{ duration: 0.24, ease: [0.23, 1, 0.32, 1] }}
+          className="w-full max-w-lg max-h-[90dvh] overflow-y-auto overscroll-contain bg-elevated border border-line rounded-3xl p-6 sm:p-8 shadow-modal text-ink my-8"
         >
-          {/* Progress header */}
           <div className="flex items-center justify-between mb-6">
-            <div className="flex items-center gap-2 text-xs font-bold text-purple-400 uppercase tracking-widest">
+            <div className="flex items-center gap-1.5 text-xs font-semibold text-accent-text">
               <Sparkles className="w-4 h-4" />
               <span>
                 Step {step} of {totalSteps}
@@ -173,8 +176,8 @@ export const OnboardingModal: React.FC = () => {
                 <div
                   key={index}
                   className={cn(
-                    'h-1.5 rounded-full transition-all',
-                    index + 1 <= step ? 'w-6 bg-purple-500' : 'w-3 bg-zinc-800',
+                    'h-1.5 rounded-full transition-[transform,background-color,border-color,color,opacity,box-shadow]',
+                    index + 1 <= step ? 'w-6 bg-accent' : 'w-3 bg-muted',
                   )}
                 />
               ))}
@@ -185,8 +188,10 @@ export const OnboardingModal: React.FC = () => {
             {step === 1 && (
               <div className="space-y-5">
                 <div>
-                  <h2 className="text-2xl font-black text-white">How will you use SHOPCONN?</h2>
-                  <p className="text-xs text-zinc-400 mt-1">
+                  <h2 className="text-2xl font-extrabold text-ink tracking-tight">
+                    How will you use SHOPCONN?
+                  </h2>
+                  <p className="text-xs text-ink-muted mt-1">
                     Pick your primary role—you can always open a shop later from your profile.
                   </p>
                 </div>
@@ -196,21 +201,21 @@ export const OnboardingModal: React.FC = () => {
                     type="button"
                     onClick={() => setRole('buyer')}
                     className={cn(
-                      'flex items-start gap-4 p-4 rounded-2xl border text-left transition-all cursor-pointer',
+                      'flex items-start gap-4 p-4 rounded-2xl border text-left transition-[transform,background-color,border-color,color,opacity,box-shadow] cursor-pointer',
                       role === 'buyer'
-                        ? 'border-purple-500 bg-purple-500/10'
-                        : 'border-zinc-800 bg-zinc-950 hover:border-zinc-700',
+                        ? 'border-accent bg-accent-soft'
+                        : 'border-line bg-canvas hover:border-line-strong',
                     )}
                   >
-                    <div className="p-3 rounded-xl bg-purple-500/15 text-purple-400 shrink-0">
-                      <ShoppingBag className="w-6 h-6" />
+                    <div className="p-3 rounded-xl bg-accent-soft text-accent-text shrink-0 border border-accent-border/60">
+                      <ShoppingBag className="w-5 h-5" />
                     </div>
                     <div className="flex-1">
                       <div className="flex items-center justify-between">
-                        <h3 className="text-sm font-black text-white">Shopper & Explorer</h3>
-                        {role === 'buyer' && <CheckCircle2 className="w-5 h-5 text-purple-400" />}
+                        <h3 className="text-sm font-bold text-ink">Shopper &amp; explorer</h3>
+                        {role === 'buyer' && <CheckCircle2 className="w-5 h-5 text-accent-text" />}
                       </div>
-                      <p className="text-xs text-zinc-400 mt-1 leading-relaxed">
+                      <p className="text-xs text-ink-secondary mt-1 leading-relaxed">
                         Like and comment on creator posts, follow independent shops, save wishlists,
                         and buy drops directly from your feed.
                       </p>
@@ -221,23 +226,23 @@ export const OnboardingModal: React.FC = () => {
                     type="button"
                     onClick={() => setRole('seller')}
                     className={cn(
-                      'flex items-start gap-4 p-4 rounded-2xl border text-left transition-all cursor-pointer',
+                      'flex items-start gap-4 p-4 rounded-2xl border text-left transition-[transform,background-color,border-color,color,opacity,box-shadow] cursor-pointer',
                       role === 'seller'
-                        ? 'border-purple-500 bg-purple-500/10'
-                        : 'border-zinc-800 bg-zinc-950 hover:border-zinc-700',
+                        ? 'border-accent bg-accent-soft'
+                        : 'border-line bg-canvas hover:border-line-strong',
                     )}
                   >
-                    <div className="p-3 rounded-xl bg-purple-500/15 text-purple-400 shrink-0">
-                      <Store className="w-6 h-6" />
+                    <div className="p-3 rounded-xl bg-accent-soft text-accent-text shrink-0 border border-accent-border/60">
+                      <Store className="w-5 h-5" />
                     </div>
                     <div className="flex-1">
                       <div className="flex items-center justify-between">
-                        <h3 className="text-sm font-black text-white">Creator & Shop Owner</h3>
-                        {role === 'seller' && <CheckCircle2 className="w-5 h-5 text-purple-400" />}
+                        <h3 className="text-sm font-bold text-ink">Creator &amp; shop owner</h3>
+                        {role === 'seller' && <CheckCircle2 className="w-5 h-5 text-accent-text" />}
                       </div>
-                      <p className="text-xs text-zinc-400 mt-1 leading-relaxed">
-                        Open your own storefront, publish Instagram-style shoppable posts & reels,
-                        manage inventory, and fulfill customer orders.
+                      <p className="text-xs text-ink-secondary mt-1 leading-relaxed">
+                        Open your storefront, publish shoppable posts &amp; reels, manage inventory,
+                        and fulfill customer orders.
                       </p>
                     </div>
                   </button>
@@ -248,25 +253,24 @@ export const OnboardingModal: React.FC = () => {
             {step === 2 && (
               <div className="space-y-4">
                 <div>
-                  <h2 className="text-2xl font-black text-white">Set up your profile</h2>
-                  <p className="text-xs text-zinc-400 mt-1">
+                  <h2 className="text-2xl font-extrabold text-ink tracking-tight">
+                    Set up your profile
+                  </h2>
+                  <p className="text-xs text-ink-muted mt-1">
                     Choose a unique @username and personalize how others see you.
                   </p>
                 </div>
 
-                {/* Avatar picker */}
                 <div className="flex items-center gap-4">
-                  <div className="w-16 h-16 rounded-2xl bg-zinc-950 border border-zinc-800 overflow-hidden flex items-center justify-center shrink-0">
+                  <div className="w-16 h-16 rounded-full bg-subtle border border-line overflow-hidden flex items-center justify-center shrink-0">
                     {avatarUrl ? (
                       <img src={avatarUrl} alt="" className="w-full h-full object-cover" />
                     ) : (
-                      <User className="w-7 h-7 text-zinc-600" />
+                      <User className="w-7 h-7 text-ink-muted" />
                     )}
                   </div>
                   <div className="flex-1 space-y-2">
-                    <p className="text-[11px] font-bold text-zinc-400 uppercase tracking-wider">
-                      Quick Avatar
-                    </p>
+                    <p className="text-xs font-semibold text-ink-secondary">Quick avatar</p>
                     <div className="flex items-center gap-2">
                       {AVATAR_PRESETS.map((preset) => (
                         <button
@@ -274,10 +278,10 @@ export const OnboardingModal: React.FC = () => {
                           type="button"
                           onClick={() => setAvatarUrl(preset)}
                           className={cn(
-                            'w-9 h-9 rounded-xl overflow-hidden border-2 transition-all cursor-pointer',
+                            'w-9 h-9 rounded-full overflow-hidden border-2 transition-[transform,background-color,border-color,color,opacity,box-shadow] cursor-pointer',
                             avatarUrl === preset
-                              ? 'border-purple-500 scale-105'
-                              : 'border-zinc-800 opacity-75 hover:opacity-100',
+                              ? 'border-accent scale-105'
+                              : 'border-line opacity-75 hover:opacity-100',
                           )}
                         >
                           <img src={preset} alt="" className="w-full h-full object-cover" />
@@ -288,33 +292,37 @@ export const OnboardingModal: React.FC = () => {
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-bold text-zinc-400 uppercase tracking-wider mb-1.5">
-                    Display Name
+                  <label className="block text-xs font-semibold text-ink-secondary mb-1.5">
+                    Display name
                   </label>
                   <input
                     type="text"
                     value={displayName}
                     onChange={(e) => setDisplayName(e.target.value)}
                     placeholder="Your name"
-                    className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-2.5 text-sm text-white focus:border-purple-500 outline-none"
+                    className="w-full bg-canvas border border-line rounded-xl px-4 py-2.5 text-sm text-ink placeholder:text-ink-muted focus:border-line-strong focus:ring-2 focus:ring-accent/15 outline-none"
                     required
                   />
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-bold text-zinc-400 uppercase tracking-wider mb-1.5">
+                  <label className="block text-xs font-semibold text-ink-secondary mb-1.5">
                     Username
                   </label>
                   <div className="relative">
-                    <AtSign className="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                    <AtSign className="w-4 h-4 text-ink-muted absolute left-3.5 top-1/2 -translate-y-1/2" />
                     <input
                       type="text"
+                      name="username"
+                      autoComplete="username"
+                      autoCapitalize="none"
+                      spellCheck={false}
                       value={username}
                       onChange={(e) =>
                         setUsername(e.target.value.toLowerCase().replace(/[^a-z0-9_.]/g, ''))
                       }
                       placeholder="yourhandle"
-                      className="w-full bg-zinc-950 border border-zinc-800 rounded-xl pl-10 pr-24 py-2.5 text-sm text-white focus:border-purple-500 outline-none"
+                      className="w-full bg-canvas border border-line rounded-xl pl-10 pr-24 py-2.5 text-sm text-ink placeholder:text-ink-muted focus:border-line-strong focus:ring-2 focus:ring-accent/15 outline-none"
                       required
                     />
                     {sanitizedUsername.length >= 3 && (
@@ -322,14 +330,14 @@ export const OnboardingModal: React.FC = () => {
                         className={cn(
                           'absolute right-3 top-1/2 -translate-y-1/2 text-[11px] font-bold',
                           usernameCheck.isFetching
-                            ? 'text-zinc-500'
+                            ? 'text-ink-muted'
                             : usernameCheck.data?.available === false
-                              ? 'text-red-400'
-                              : 'text-emerald-400',
+                              ? 'text-danger-text'
+                              : 'text-success-text',
                         )}
                       >
                         {usernameCheck.isFetching
-                          ? 'Checking...'
+                          ? 'Checking…'
                           : usernameCheck.data?.available === false
                             ? 'Taken'
                             : 'Available'}
@@ -339,7 +347,7 @@ export const OnboardingModal: React.FC = () => {
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-bold text-zinc-400 uppercase tracking-wider mb-1.5">
+                  <label className="block text-xs font-semibold text-ink-secondary mb-1.5">
                     Bio (optional)
                   </label>
                   <textarea
@@ -347,23 +355,23 @@ export const OnboardingModal: React.FC = () => {
                     onChange={(e) => setBio(e.target.value)}
                     rows={2}
                     maxLength={300}
-                    placeholder="Tell the community what you love or make..."
-                    className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-2.5 text-sm text-white focus:border-purple-500 outline-none resize-none"
+                    placeholder="Tell the community what you love or make…"
+                    className="w-full bg-canvas border border-line rounded-xl px-4 py-2.5 text-sm text-ink placeholder:text-ink-muted focus:border-line-strong focus:ring-2 focus:ring-accent/15 outline-none resize-none"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-bold text-zinc-400 uppercase tracking-wider mb-1.5">
+                  <label className="block text-xs font-semibold text-ink-secondary mb-1.5">
                     City / Location (optional)
                   </label>
                   <div className="relative">
-                    <MapPin className="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                    <MapPin className="w-4 h-4 text-ink-muted absolute left-3.5 top-1/2 -translate-y-1/2" />
                     <input
                       type="text"
                       value={location}
                       onChange={(e) => setLocation(e.target.value)}
-                      placeholder="Mumbai, New York, London..."
-                      className="w-full bg-zinc-950 border border-zinc-800 rounded-xl pl-10 pr-4 py-2.5 text-sm text-white focus:border-purple-500 outline-none"
+                      placeholder="Mumbai, Bengaluru, Delhi…"
+                      className="w-full bg-canvas border border-line rounded-xl pl-10 pr-4 py-2.5 text-sm text-ink placeholder:text-ink-muted focus:border-line-strong focus:ring-2 focus:ring-accent/15 outline-none"
                     />
                   </div>
                 </div>
@@ -373,8 +381,10 @@ export const OnboardingModal: React.FC = () => {
             {step === 3 && (
               <div className="space-y-4">
                 <div>
-                  <h2 className="text-2xl font-black text-white">Personalize your feed</h2>
-                  <p className="text-xs text-zinc-400 mt-1">
+                  <h2 className="text-2xl font-extrabold text-ink tracking-tight">
+                    Personalize your feed
+                  </h2>
+                  <p className="text-xs text-ink-muted mt-1">
                     Pick topics you like so we can surface the best shops and drops for you.
                   </p>
                 </div>
@@ -388,10 +398,10 @@ export const OnboardingModal: React.FC = () => {
                         type="button"
                         onClick={() => toggleInterest(tag)}
                         className={cn(
-                          'inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold border transition-all cursor-pointer',
+                          'inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold border transition-[transform,background-color,border-color,color,opacity,box-shadow] cursor-pointer',
                           selected
-                            ? 'bg-purple-600 border-purple-500 text-white'
-                            : 'bg-zinc-950 border-zinc-800 text-zinc-400 hover:border-zinc-700 hover:text-white',
+                            ? 'bg-cta border-cta text-cta-fg'
+                            : 'bg-canvas border-line text-ink-secondary hover:border-line-strong hover:text-ink',
                         )}
                       >
                         {selected && <Check className="w-3.5 h-3.5" />}
@@ -406,46 +416,48 @@ export const OnboardingModal: React.FC = () => {
             {step === 4 && role === 'seller' && (
               <div className="space-y-4">
                 <div>
-                  <h2 className="text-2xl font-black text-white">Launch your first shop</h2>
-                  <p className="text-xs text-zinc-400 mt-1">
-                    Set up your storefront under your ownership so you can start posting products.
+                  <h2 className="text-2xl font-extrabold text-ink tracking-tight">
+                    Launch your first shop
+                  </h2>
+                  <p className="text-xs text-ink-muted mt-1">
+                    Set up your storefront now so you can start listing products right away.
                   </p>
                 </div>
 
-                <label className="flex items-center justify-between p-3.5 rounded-2xl bg-zinc-950 border border-zinc-800 cursor-pointer">
-                  <span className="text-xs font-bold text-white">Open my shop right now</span>
+                <label className="flex items-center justify-between p-3.5 rounded-2xl bg-canvas border border-line cursor-pointer">
+                  <span className="text-xs font-semibold text-ink">Open my shop right now</span>
                   <input
                     type="checkbox"
                     checked={openShopNow}
                     onChange={(e) => setOpenShopNow(e.target.checked)}
-                    className="accent-purple-600 w-4 h-4"
+                    className="accent-[var(--accent)] w-4 h-4"
                   />
                 </label>
 
                 {openShopNow && (
                   <div className="space-y-3.5">
                     <div>
-                      <label className="block text-[11px] font-bold text-zinc-400 uppercase tracking-wider mb-1.5">
-                        Shop Name
+                      <label className="block text-xs font-semibold text-ink-secondary mb-1.5">
+                        Shop name
                       </label>
                       <input
                         type="text"
                         value={shopName}
                         onChange={(e) => setShopName(e.target.value)}
                         placeholder="Studio Kintsugi"
-                        className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-2.5 text-sm text-white focus:border-purple-500 outline-none"
+                        className="w-full bg-canvas border border-line rounded-xl px-4 py-2.5 text-sm text-ink placeholder:text-ink-muted focus:border-line-strong focus:ring-2 focus:ring-accent/15 outline-none"
                         required
                       />
                     </div>
 
                     <div>
-                      <label className="block text-[11px] font-bold text-zinc-400 uppercase tracking-wider mb-1.5">
-                        Primary Category
+                      <label className="block text-xs font-semibold text-ink-secondary mb-1.5">
+                        Primary category
                       </label>
                       <select
                         value={shopCategory}
                         onChange={(e) => setShopCategory(e.target.value)}
-                        className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-2.5 text-sm text-white focus:border-purple-500 outline-none"
+                        className="w-full bg-canvas border border-line rounded-xl px-4 py-2.5 text-sm text-ink focus:border-line-strong focus:ring-2 focus:ring-accent/15 outline-none"
                       >
                         {SHOP_CATEGORIES.map((cat) => (
                           <option key={cat} value={cat}>
@@ -456,15 +468,15 @@ export const OnboardingModal: React.FC = () => {
                     </div>
 
                     <div>
-                      <label className="block text-[11px] font-bold text-zinc-400 uppercase tracking-wider mb-1.5">
-                        Shop Story (optional)
+                      <label className="block text-xs font-semibold text-ink-secondary mb-1.5">
+                        Shop story (optional)
                       </label>
                       <textarea
                         value={shopDescription}
                         onChange={(e) => setShopDescription(e.target.value)}
                         rows={2}
-                        placeholder="Small-batch handmade ceramics and everyday objects..."
-                        className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-2.5 text-sm text-white focus:border-purple-500 outline-none resize-none"
+                        placeholder="Small-batch handmade ceramics and everyday objects…"
+                        className="w-full bg-canvas border border-line rounded-xl px-4 py-2.5 text-sm text-ink placeholder:text-ink-muted focus:border-line-strong focus:ring-2 focus:ring-accent/15 outline-none resize-none"
                       />
                     </div>
                   </div>
@@ -473,7 +485,7 @@ export const OnboardingModal: React.FC = () => {
             )}
 
             {error && (
-              <div className="mt-4 p-3 bg-red-500/10 border border-red-500/25 text-red-400 text-xs rounded-xl">
+              <div className="mt-4 p-3 bg-danger-soft border border-danger-border text-danger-text text-xs rounded-xl font-medium">
                 {error}
               </div>
             )}
@@ -486,7 +498,7 @@ export const OnboardingModal: React.FC = () => {
                     setError(null);
                     setStep((prev) => Math.max(1, prev - 1));
                   }}
-                  className="inline-flex items-center gap-1.5 px-4 py-3 rounded-2xl bg-zinc-800 hover:bg-zinc-700 text-xs font-bold text-zinc-200 transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-subtle hover:bg-muted text-xs font-semibold text-ink transition-colors cursor-pointer"
                 >
                   <ArrowLeft className="w-4 h-4" />
                   Back
@@ -499,7 +511,7 @@ export const OnboardingModal: React.FC = () => {
                 <button
                   type="button"
                   onClick={handleNext}
-                  className="inline-flex items-center gap-1.5 px-6 py-3 rounded-2xl bg-purple-600 hover:bg-purple-700 text-xs font-black uppercase tracking-wider text-white transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-6 py-2.5 rounded-full bg-cta hover:bg-cta-hover text-xs font-semibold text-cta-fg transition-colors cursor-pointer"
                 >
                   Continue
                   <ArrowRight className="w-4 h-4" />
@@ -508,17 +520,17 @@ export const OnboardingModal: React.FC = () => {
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-purple-600 hover:bg-purple-700 text-xs font-black uppercase tracking-wider text-white transition-colors cursor-pointer disabled:opacity-50"
+                  className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-accent hover:bg-accent-hover text-xs font-semibold text-accent-fg shadow-accent transition-colors cursor-pointer disabled:opacity-50"
                 >
                   {submitting ? (
                     <>
                       <Loader2 className="w-4 h-4 animate-spin" />
-                      Saving...
+                      Saving…
                     </>
                   ) : (
                     <>
                       <Check className="w-4 h-4" />
-                      Finish Setup
+                      Finish setup
                     </>
                   )}
                 </button>
