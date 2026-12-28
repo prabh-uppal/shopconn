@@ -5,9 +5,8 @@ import { useScrollSystem } from '../components/ScrollSystem';
 import { getNotifications } from '../lib/store';
 import { useAuth } from '../lib/AuthContext';
 import Navbar from '../components/Navbar';
+import { MobileBottomNav } from '../components/MobileBottomNav';
 import { CartDrawer } from '../components/CartDrawer';
-import { ShoppingBag } from 'lucide-react';
-import { useCart } from '../lib/CartContext';
 import { AuthModal } from '../components/AuthModal';
 import { EmailVerificationModal } from '../components/EmailVerificationModal';
 import { OnboardingModal } from '../components/OnboardingModal';
@@ -25,7 +24,6 @@ const GlobalLayout = () => {
   const { user, loading: authLoading } = useAuth();
   const [searchQuery, setSearchQuery] = useState('');
   const [hasUnreadNotifications, setHasUnreadNotifications] = useState(false);
-  const { cartCount, setIsCartOpen } = useCart();
 
   useScrollSystem(location.pathname + (isSearchOpen ? ':search' : ':home'));
 
@@ -117,21 +115,8 @@ const GlobalLayout = () => {
       <EmailVerificationModal />
       <OnboardingModal />
 
-      {/* Floating Mobile Cart button */}
-      {!hideMobileNavs && !isSearchOpen && cartCount > 0 && (
-        <button
-          onClick={() => setIsCartOpen(true)}
-          aria-label={`Open cart with ${cartCount} items`}
-          className="md:hidden fixed right-4 bottom-[calc(1.5rem+env(safe-area-inset-bottom,0px))] z-50 p-3.5 bg-cta hover:bg-cta-hover text-cta-fg rounded-full shadow-modal active:scale-[0.96] transition-[transform,background-color] duration-150 flex items-center justify-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50"
-        >
-          <div className="relative">
-            <ShoppingBag className="w-5 h-5" />
-            <span className="absolute -top-2.5 -right-2.5 bg-accent text-accent-fg text-[10px] font-bold px-1.5 rounded-full border-2 border-cta flex items-center justify-center min-w-[18px] min-h-[18px] tabular-nums">
-              {cartCount}
-            </span>
-          </div>
-        </button>
-      )}
+      {/* Mobile bottom tab navigation (hidden on focused checkout/detail flows) */}
+      {!hideMobileNavs && !isSearchOpen && <MobileBottomNav />}
     </div>
   );
 };

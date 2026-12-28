@@ -1,4 +1,4 @@
-import { Bell, Moon, Search, Sun } from 'lucide-react';
+import { Bell, Moon, Search, ShoppingBag, Sun } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { BrandMark } from './BrandMark';
 
@@ -8,6 +8,8 @@ const Header: React.FC<{
   searchQuery: string;
   setSearchQuery: (q: string) => void;
   hasUnreadNotifications: boolean;
+  cartCount: number;
+  onOpenCart: () => void;
   theme: 'dark' | 'light';
   toggleTheme: () => void;
 }> = ({
@@ -16,6 +18,8 @@ const Header: React.FC<{
   searchQuery,
   setSearchQuery,
   hasUnreadNotifications,
+  cartCount,
+  onOpenCart,
   theme,
   toggleTheme,
 }) => (
@@ -58,6 +62,20 @@ const Header: React.FC<{
                 <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-accent rounded-full ring-2 ring-surface" />
               )}
             </Link>
+            <button
+              type="button"
+              onClick={onOpenCart}
+              aria-label={cartCount > 0 ? `Open bag (${cartCount} items)` : 'Open bag'}
+              className="p-2 rounded-full bg-subtle text-ink-secondary hover:text-ink hover:bg-muted transition-colors relative flex items-center justify-center cursor-pointer"
+              title="Shopping Bag"
+            >
+              <ShoppingBag className="w-[18px] h-[18px]" />
+              {cartCount > 0 && (
+                <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-accent text-accent-fg text-[10px] font-bold flex items-center justify-center ring-2 ring-surface tabular-nums">
+                  {cartCount}
+                </span>
+              )}
+            </button>
           </div>
         </>
       ) : (

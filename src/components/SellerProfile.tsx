@@ -247,7 +247,10 @@ const SellerProfile: React.FC = () => {
     e.preventDefault();
     if (!user || (user as any).isLocalGuest || !sellerId || !isOwner) return;
 
-    if (!shopName.trim()) { alert('Please enter a shop name.'); return; }
+    if (!shopName.trim()) {
+      setUsernameError('Please enter a shop name.');
+      return;
+    }
 
     const trimmedUsername = shopUsername.trim().toLowerCase();
     if (!trimmedUsername) { setUsernameError('Please enter a shop username.'); return; }
@@ -367,7 +370,7 @@ const SellerProfile: React.FC = () => {
       console.log('Banner process complete.');
     } catch (err: any) {
       console.error('Banner Total Upload Error:', err);
-      alert('Failed to upload banner. Please try again.');
+      triggerToast('Failed to upload banner. Please try again.');
     } finally {
       setUploadingBanner(false);
       if (bannerInputRef.current) bannerInputRef.current.value = '';
@@ -443,7 +446,7 @@ const SellerProfile: React.FC = () => {
     if (!user || (user as any).isLocalGuest || !sellerId || !isOwner) return;
 
     if (!editShopName.trim()) {
-      alert('Please enter a shop name.');
+      setEditUsernameError('Please enter a shop name.');
       return;
     }
 
@@ -531,7 +534,7 @@ const SellerProfile: React.FC = () => {
     if (!user || (user as any).isLocalGuest || !sellerId || submittingReview) return;
 
     if (!newReviewComment.trim()) {
-      alert('Please enter a review comment.');
+      triggerToast('Please write a review comment before submitting.');
       return;
     }
 

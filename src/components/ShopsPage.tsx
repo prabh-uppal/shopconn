@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../lib/AuthContext';
 import {
   addFollow,
@@ -42,12 +42,36 @@ interface EnrichedShop {
 
 type ShopSort = 'products' | 'rating' | 'followers' | 'name';
 
+const VALID_SHOP_SORTS = new Set<ShopSort>(['products', 'rating', 'followers', 'name']);
+
 const ShopsPage: React.FC = () => {
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
   const { user, isAuthenticated, openAuthModal } = useAuth();
-  const [searchQuery, setSearchQuery] = useState('');
-  const [selectedCategory, setSelectedCategory] = useState('All');
-  const [sortBy, setSortBy] = useState<ShopSort>('products');
+  const searchQuery = searchParams.get('q') || '';
+  const selectedCategory = searchParams.get('category') || 'All';
+  const rawSort = searchParams.get('sort') as ShopSort | null;
+  const sortBy: ShopSort = rawSort && VALID_SHOP_SORTS.has(rawSort) ? rawSort : 'products';
+
+  const updateShopParams = (updates: Record<string, string | null>) => {
+    setSearchParams(
+      (prev) => {
+        const next = new URLSearchParams(prev);
+        for (const [k, v] of Object.entries(updates)) {
+          if (!v) next.delete(k);
+          else next.set(k, v);
+        }
+        return next;
+      },
+      { replace: true },
+    );
+  };
+  const setSearchQuery = (q: string) => updateShopParams({ q: q || null });
+  const setSelectedCategory = (cat: string) =>
+    updateShopParams({ category: cat === 'All' ? null : cat });
+  const setSortBy = (sort: ShopSort) =>
+    updateShopParams({ sort: sort === 'products' ? null : sort });
+
   const [togglingFollowId, setTogglingFollowId] = useState<string | null>(null);
   const [tick, setTick] = useState(0);
 
@@ -167,9 +191,7 @@ const ShopsPage: React.FC = () => {
   const hasActiveFilters =
     selectedCategory !== 'All' || searchQuery.trim().length > 0 || sortBy !== 'products';
   const resetFilters = () => {
-    setSelectedCategory('All');
-    setSearchQuery('');
-    setSortBy('products');
+    updateShopParams({ category: null, q: null, sort: null });
   };
 
   return (

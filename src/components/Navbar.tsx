@@ -276,6 +276,8 @@ const Navbar: React.FC<NavbarProps> = ({
             searchQuery={searchQuery}
             setSearchQuery={setSearchQuery}
             hasUnreadNotifications={hasUnreadNotifications}
+            cartCount={cartCount}
+            onOpenCart={() => setIsCartOpen(true)}
             theme={theme}
             toggleTheme={toggleTheme}
           />

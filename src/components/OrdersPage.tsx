@@ -26,6 +26,7 @@ const OrdersPage: React.FC = () => {
   const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [activeDisputeOrder, setActiveDisputeOrder] = useState<Order | null>(null);
+  const [orderToCancel, setOrderToCancel] = useState<Order | null>(null);
   const [disputeType, setDisputeType] = useState<'return' | 'exchange' | 'complaint'>('return');
   const [disputeReason, setDisputeReason] = useState('');
 
@@ -49,13 +50,26 @@ const OrdersPage: React.FC = () => {
     reload();
   }, [user]);
 
-  const handleCancelOrder = (order: Order) => {
-    if (!window.confirm('Cancel this order?')) return;
-    updateOrder(order.id, {
+  useEffect(() => {
+    if (!activeDisputeOrder && !orderToCancel) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setActiveDisputeOrder(null);
+        setOrderToCancel(null);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [activeDisputeOrder, orderToCancel]);
+
+  const confirmCancelOrder = () => {
+    if (!orderToCancel) return;
+    updateOrder(orderToCancel.id, {
       status: 'cancelled',
-      statusTimestamps: { ...order.statusTimestamps, cancelledAt: new Date().toISOString() },
+      statusTimestamps: { ...orderToCancel.statusTimestamps, cancelledAt: new Date().toISOString() },
       paymentStatus: 'REFUNDED',
     });
+    setOrderToCancel(null);
     triggerToast('Order cancelled. Refund initiated.');
     reload();
   };
@@ -98,7 +112,7 @@ const OrdersPage: React.FC = () => {
   const handleDownloadInvoice = (order: Order) => {
     const w = window.open('', '_blank');
     if (!w) {
-      alert('Pop-up blocked.');
+      triggerToast('Pop-ups are blocked. Allow pop-ups for this site to print your invoice.');
       return;
     }
     w.document.write(
@@ -170,6 +184,52 @@ const OrdersPage: React.FC = () => {
             <CheckCircle2 className="w-4 h-4 text-success-text flex-shrink-0" />
             <span>{toastMessage}</span>
           </motion.div>
+        )}
+      </AnimatePresence>
+
+      <AnimatePresence>
+        {orderToCancel && (
+          <div className="fixed inset-0 z-50 bg-backdrop backdrop-blur-sm flex items-center justify-center p-4">
+            <motion.div
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="cancel-order-title"
+              initial={{ scale: 0.95, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.95, opacity: 0 }}
+              className="bg-elevated border border-line p-6 rounded-3xl shadow-modal w-full max-w-sm space-y-4 overscroll-contain"
+            >
+              <div className="flex justify-between items-center">
+                <h3 id="cancel-order-title" className="text-base font-bold text-ink">
+                  Cancel order?
+                </h3>
+                <button
+                  onClick={() => setOrderToCancel(null)}
+                  aria-label="Close"
+                  className="p-1.5 text-ink-muted hover:text-ink bg-subtle rounded-full cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+              <p className="text-xs text-ink-secondary leading-relaxed">
+                This will cancel order <strong className="text-ink">#{orderToCancel.id.slice(0, 8)}</strong> and initiate a refund if already paid.
+              </p>
+              <div className="flex gap-2.5 pt-1">
+                <button
+                  onClick={() => setOrderToCancel(null)}
+                  className="flex-1 py-2.5 bg-subtle hover:bg-muted text-ink rounded-full text-xs font-semibold cursor-pointer"
+                >
+                  Keep order
+                </button>
+                <button
+                  onClick={confirmCancelOrder}
+                  className="flex-1 py-2.5 bg-danger hover:bg-danger-hover text-accent-fg rounded-full text-xs font-semibold cursor-pointer"
+                >
+                  Yes, cancel order
+                </button>
+              </div>
+            </motion.div>
+          </div>
         )}
       </AnimatePresence>
 
@@ -432,7 +492,7 @@ const OrdersPage: React.FC = () => {
                       <div className="flex flex-wrap gap-2 pt-2 border-t border-line-subtle">
                         {['pending', 'accepted'].includes(order.status) && (
                           <button
-                            onClick={() => handleCancelOrder(order)}
+                            onClick={() => setOrderToCancel(order)}
                             className="px-3.5 py-2 bg-danger-soft border border-danger-border text-xs font-semibold text-danger-text rounded-full hover:bg-danger hover:text-accent-fg transition-colors flex items-center gap-1 cursor-pointer"
                           >
                             <X className="w-3.5 h-3.5" />

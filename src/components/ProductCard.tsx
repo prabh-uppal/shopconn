@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Bookmark, ShoppingBag, Check, Star, Store } from 'lucide-react';
+import { Bookmark, ShoppingBag, Check, Store } from 'lucide-react';
 import { cn, formatCurrency } from '../lib/utils';
 import { useAuth } from '../lib/AuthContext';
 import { useCart } from '../lib/CartContext';
@@ -96,7 +96,6 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
   const isOutOfStock = product.inventoryCount !== undefined && product.inventoryCount <= 0;
   const isLowStock =
     !isOutOfStock && product.inventoryCount !== undefined && product.inventoryCount <= 3;
-  const originalPrice = Math.round(product.price * 1.22);
   const primaryImage =
     product.imageUrls?.[0] || 'https://images.unsplash.com/photo-1523275335684-37898b6baf30';
   const secondaryImage = product.imageUrls?.[1];
@@ -122,6 +121,8 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
         <img
           src={primaryImage}
           alt={product.title}
+          width={400}
+          height={400}
           loading="lazy"
           className={cn(
             'w-full h-full object-cover transition-transform duration-500 group-hover:scale-105',
@@ -133,6 +134,8 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
           <img
             src={secondaryImage}
             alt={`${product.title} alternate view`}
+            width={400}
+            height={400}
             loading="lazy"
             className={cn(
               'absolute inset-0 w-full h-full object-cover transition-opacity duration-500',
@@ -212,16 +215,15 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
           <div className="flex items-center justify-between text-xs text-ink-muted gap-1.5">
             <button
               onClick={handleSellerClick}
-              className="flex items-center gap-1 hover:text-accent-text transition-colors truncate max-w-[70%] cursor-pointer"
+              className="flex items-center gap-1 hover:text-accent-text transition-colors truncate max-w-[75%] cursor-pointer"
               title={`View shop ${product.sellerName || 'Creator'}`}
             >
               <Store className="w-3 h-3 shrink-0" />
               <span className="truncate font-medium">{product.sellerName || 'Direct Creator'}</span>
             </button>
-            <div className="flex items-center gap-0.5 text-ink font-semibold text-[11px] flex-shrink-0 tabular-nums">
-              <Star className="w-3 h-3 fill-warning text-warning" />
-              <span>4.8</span>
-            </div>
+            <span className="text-[10px] font-medium text-ink-muted shrink-0">
+              {isOutOfStock ? 'Unavailable' : 'Ready to ship'}
+            </span>
           </div>
 
           <h3 className="font-semibold text-xs sm:text-sm text-ink group-hover:text-accent-text transition-colors line-clamp-2 leading-snug">
@@ -234,12 +236,6 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
             <span className="text-sm sm:text-[15px] font-extrabold text-ink tracking-tight">
               {formatCurrency(product.price)}
             </span>
-            {originalPrice > product.price && (
-              <span className="text-[11px] text-ink-muted line-through">
-                {formatCurrency(originalPrice)}
-              </span>
-            )}
-            <span className="text-[10px] font-bold text-accent-text hidden xs:inline">18% off</span>
           </div>
 
           <button

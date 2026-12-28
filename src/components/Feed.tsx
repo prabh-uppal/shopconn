@@ -11,7 +11,7 @@ import {
   ShoppingBag,
 } from 'lucide-react';
 import { cn } from '../lib/utils';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import ProductCard, { Product } from './ProductCard';
 import { getProducts, getProfiles } from '../lib/store';
 
@@ -33,14 +33,43 @@ const FEED_CATEGORIES = [
 
 type SortOption = 'featured' | 'price-asc' | 'price-desc' | 'newest';
 
+const VALID_SORTS = new Set<SortOption>(['featured', 'price-asc', 'price-desc', 'newest']);
+
 const Feed: React.FC<FeedProps> = ({ searchQuery = '' }) => {
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
-  const [selectedCategory, setSelectedCategory] = useState('All');
-  const [sortBy, setSortBy] = useState<SortOption>('featured');
-  const [inStockOnly, setInStockOnly] = useState(false);
-  const [activeSearchTab, setActiveSearchTab] = useState<'Products' | 'Shops'>('Products');
+
+  const selectedCategory = searchParams.get('category') || 'All';
+  const rawSort = searchParams.get('sort') as SortOption | null;
+  const sortBy: SortOption = rawSort && VALID_SORTS.has(rawSort) ? rawSort : 'featured';
+  const inStockOnly = searchParams.get('inStock') === '1';
+  const activeSearchTab: 'Products' | 'Shops' =
+    searchParams.get('tab') === 'Shops' ? 'Shops' : 'Products';
+
+  const updateFilterParams = (updates: Record<string, string | null>) => {
+    setSearchParams(
+      (prev) => {
+        const next = new URLSearchParams(prev);
+        for (const [k, v] of Object.entries(updates)) {
+          if (!v) next.delete(k);
+          else next.set(k, v);
+        }
+        return next;
+      },
+      { replace: true },
+    );
+  };
+
+  const setSelectedCategory = (cat: string) =>
+    updateFilterParams({ category: cat === 'All' ? null : cat });
+  const setSortBy = (sort: SortOption) =>
+    updateFilterParams({ sort: sort === 'featured' ? null : sort });
+  const setInStockOnly = (val: boolean) =>
+    updateFilterParams({ inStock: val ? '1' : null });
+  const setActiveSearchTab = (tab: 'Products' | 'Shops') =>
+    updateFilterParams({ tab: tab === 'Products' ? null : tab });
 
   useEffect(() => {
     setProducts(getProducts().filter((p) => !p.type || p.type === 'post'));
@@ -95,9 +124,7 @@ const Feed: React.FC<FeedProps> = ({ searchQuery = '' }) => {
   }, [products, searchQuery, selectedCategory, inStockOnly, sortBy]);
 
   const resetFilters = () => {
-    setSelectedCategory('All');
-    setSortBy('featured');
-    setInStockOnly(false);
+    updateFilterParams({ category: null, sort: null, inStock: null });
   };
   const hasActiveFilters = selectedCategory !== 'All' || inStockOnly || sortBy !== 'featured';
 

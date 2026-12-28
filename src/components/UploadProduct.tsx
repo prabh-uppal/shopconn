@@ -97,12 +97,13 @@ const UploadProduct = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setUploadError('');
     if (imageUrls.length < 1) {
-      alert('Please select at least 1 photo.');
+      setUploadError('Please select at least 1 product photo before publishing.');
       return;
     }
     if (!user || user.isLocalGuest) {
-      alert('You must be logged in to create a product.');
+      setUploadError('Please sign in to publish a product listing.');
       return;
     }
     setLoading(true);
@@ -134,7 +135,7 @@ const UploadProduct = () => {
       });
       navigate('/');
     } catch {
-      alert('Failed to create product. Please try again.');
+      setUploadError('Failed to create product. Please check your entries and try again.');
     } finally {
       setLoading(false);
     }
@@ -173,7 +174,14 @@ const UploadProduct = () => {
                 {imageUrls.length} selected {imageUrls.length < 1 ? '(min 1)' : '(ready)'}
               </span>
             </div>
-            {uploadError && <div className="text-danger-text text-xs font-medium">{uploadError}</div>}
+            {uploadError && (
+              <div
+                role="alert"
+                className="rounded-xl border border-danger-border bg-danger-soft px-3.5 py-2.5 text-danger-text text-xs font-medium"
+              >
+                {uploadError}
+              </div>
+            )}
 
             {imageUrls.length === 0 ? (
               <div
