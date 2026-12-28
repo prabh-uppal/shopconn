@@ -30,6 +30,7 @@ interface Product {
   description: string;
   price: number;
   imageUrls: string[];
+  shopId?: string;
   sellerId: string;
   category: string;
   inventoryCount: number;
@@ -523,6 +524,7 @@ const ProductDetail: React.FC = () => {
                       price: product.price,
                       imageUrl: product.imageUrls?.[0] || '',
                       customization,
+                      shopId: product.shopId,
                       sellerId: product.sellerId,
                       sellerName,
                     },
@@ -561,6 +563,7 @@ const ProductDetail: React.FC = () => {
                       imageUrl: product.imageUrls?.[0] || '',
                       quantity,
                       customization,
+                      shopId: product.shopId,
                       sellerId: product.sellerId,
                       sellerName,
                     }),

@@ -11,6 +11,7 @@ export interface CartItem {
   color?: string;
   weight?: string;
   customization?: string;
+  shopId?: string;
   sellerId: string;
   sellerName?: string;
 }

@@ -39,6 +39,7 @@ export interface OrderRecord {
   paymentMethod: string;
   paymentStatus: PaymentStatus;
   deliveryAddress: DeliveryAddress;
+  statusTimestamps?: Record<string, string>;
   createdAt: string;
   items?: OrderItem[];
 }
@@ -46,6 +47,7 @@ export interface OrderRecord {
 export interface CreateOrderPayload {
   shopId: string;
   paymentMethod: string;
+  upiId?: string;
   deliveryAddress: DeliveryAddress;
   couponCode?: string;
   items: Array<{

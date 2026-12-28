@@ -12,6 +12,7 @@ export interface Product {
   description: string;
   price: number;
   imageUrls: string[];
+  shopId?: string;
   sellerId: string;
   category: string;
   inventoryCount: number;
@@ -67,6 +68,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
         price: product.price,
         imageUrl:
           product.imageUrls?.[0] || 'https://images.unsplash.com/photo-1523275335684-37898b6baf30',
+        shopId: product.shopId,
         sellerId: product.sellerId,
         sellerName: product.sellerName || 'Verified Creator',
       },

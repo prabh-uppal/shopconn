@@ -4,6 +4,7 @@ export interface Product {
   description: string;
   price: number;
   imageUrls: string[];
+  shopId?: string;
   sellerId: string;
   category: string;
   inventoryCount: number;
